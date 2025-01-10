@@ -18,7 +18,7 @@ import { getPageAttributeByPageNum } from "./nodes/page/pageNumber";
 import { mmToPixels } from "./window";
 import { nodeHasAttribute } from "./attributes/getAttributes";
 import { setPageNodeAttribute } from "./nodes/page/attributes/setPageAttributes";
-import { getPageNodePaperOrientation } from "./paperOrientation";
+import { getPageNodePaperOrientation } from "./nodes/page/attributes/paperOrientation";
 import { BodyNodeAttributes } from "../types/body";
 
 /**
