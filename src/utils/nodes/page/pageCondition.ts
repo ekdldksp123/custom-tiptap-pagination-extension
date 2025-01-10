@@ -7,7 +7,7 @@
 import { Node as PMNode, ResolvedPos } from "@tiptap/pm/model";
 import { isPosAtEndOfDocument, isPosAtStartOfDocument } from "../document";
 import { isPositionWithinParagraph } from "../paragraph";
-import { getStartOfPageAndParagraphPosition, getEndOfPageAndParagraphPosition } from "../../pagination";
+import { getStartOfBodyAndParagraphPosition, getEndOfBodyAndParagraphPosition } from "../../pagination";
 
 /**
  * Check if the given position is at the start of the page or the first child of the page.
@@ -73,9 +73,9 @@ export const isPosMatchingStartOfPageCondition = (doc: PMNode, $pos: ResolvedPos
     }
 
     // Get positions for paragraph and page
-    const { startOfPagePos, startOfParagraphPos } = getStartOfPageAndParagraphPosition(doc, $pos);
-    if (startOfPagePos < 0) {
-        console.warn("Invalid page position");
+    const { startOfBodyPos, startOfParagraphPos } = getStartOfBodyAndParagraphPosition(doc, $pos);
+    if (startOfBodyPos < 0) {
+        console.warn("Invalid body position");
         return false;
     }
 
@@ -85,24 +85,24 @@ export const isPosMatchingStartOfPageCondition = (doc: PMNode, $pos: ResolvedPos
     }
 
     // Determine the condition to check
-    const isFirstParagraph = startOfPagePos + 1 === startOfParagraphPos;
+    const isFirstParagraph = startOfBodyPos + 1 === startOfParagraphPos;
     if (checkExactStart) {
         // Check if position is exactly at the start of the page
         // First position of page will always be 1 more than the paragraph position
         const isPosAtStartOfParagraph = $pos.pos - 1 === startOfParagraphPos;
         if (isFirstParagraph && isPosAtStartOfParagraph) {
-            console.log("At the start of the page");
+            console.log("At the start of the page body");
             return true;
         }
-        console.log("Not at the start of the page");
+        console.log("Not at the start of the page body");
         return false;
     } else {
-        // Check if position is at the first child of the page
+        // Check if position is at the first child of the page body
         if (isFirstParagraph) {
-            console.log("In the first child of the page");
+            console.log("In the first child of the page body");
             return true;
         }
-        console.log("Not in the first child of the page");
+        console.log("Not in the first child of the page body");
         return false;
     }
 };
@@ -131,33 +131,33 @@ export const isPosMatchingEndOfPageCondition = (doc: PMNode, $pos: ResolvedPos |
     }
 
     // Get positions for paragraph and page
-    const { endOfParagraphPos, endOfPagePos } = getEndOfPageAndParagraphPosition(doc, $pos);
+    const { endOfBodyPos, endOfParagraphPos } = getEndOfBodyAndParagraphPosition(doc, $pos);
     if (endOfParagraphPos < 0) {
         console.warn("Invalid end of paragraph position");
         return false;
     }
 
-    if (endOfPagePos < 0) {
+    if (endOfBodyPos < 0) {
         console.warn("Invalid end of page position");
         return false;
     }
 
     // Determine the condition to check
     if (checkExactEnd) {
-        // Check if position is exactly at the end of the page
-        if ($pos.pos === endOfPagePos) {
-            console.log("At the end of the page");
+        // Check if position is exactly at the end of the page body
+        if ($pos.pos === endOfBodyPos) {
+            console.log("At the end of the page body");
             return true;
         }
-        console.log("Not at the end of the page");
+        console.log("Not at the end of the page body");
         return false;
     } else {
-        // Check if position is at the last child of the page
-        if (endOfParagraphPos + 1 === endOfPagePos) {
-            console.log("In the last child of the page");
+        // Check if position is at the last child of the page body
+        if (endOfParagraphPos + 1 === endOfBodyPos) {
+            console.log("In the last child of the page body");
             return true;
         }
-        console.log("Not in the last child of the page");
+        console.log("Not in the last child of the page body");
         return false;
     }
 };
