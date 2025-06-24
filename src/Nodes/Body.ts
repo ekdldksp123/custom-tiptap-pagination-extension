@@ -43,6 +43,8 @@ export const BodyNode = Node.create({
       const { editor, node, getPos } = props;
       const pos = getPos();
 
+      console.log('Body.addNodeView - node.attrs:', node.attrs);
+
       const { node: pageNode } = getPageNodeAndPosition(editor.state.doc, pos);
       if (!pageNode) {
         throw new Error(`Page node not found from body node at position ${pos}`);
@@ -52,12 +54,14 @@ export const BodyNode = Node.create({
       dom.setAttribute(bodyAttribute, String(true));
       dom.classList.add(BODY_NODE_NAME);
 
-      const { width, height } = calculateBodyDimensions(pageNode, node);
-      const calculatedMargins = calculateBodyMargins(node);
+      const { width, height } = calculateBodyDimensions(editor, pageNode, node);
+      const calculatedMargins = calculateBodyMargins(editor);
 
       dom.style.height = mm(height);
       dom.style.width = mm(width);
-      dom.style.margin = calculateShorthandMargins(calculatedMargins);
+      const margin = calculateShorthandMargins(calculatedMargins);
+      console.log('body margin:', margin);
+      dom.style.margin = margin;
 
       // dom.style.border = "1px solid #ccc";
 

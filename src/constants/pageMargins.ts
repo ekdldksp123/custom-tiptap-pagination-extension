@@ -10,29 +10,55 @@ import { CommonMarginName, MarginConfig, XMarginConfig } from '../types/page';
  * Common margin configurations for different margin sizes.
  */
 export const commonMarginConfigs: Record<CommonMarginName, MarginConfig> = {
-  normal: {
-    top: 24, right: 24, bottom: 24, left: 24,
+  basic: {
+    top: 30, bottom: 25.4, right: 25.4, left: 25.4,
   },
   narrow: {
-    top: 12.7, right: 12.7, bottom: 12.7, left: 12.7,
-  },
-  moderate: {
-    top: 25.4, right: 19.1, bottom: 25.4, left: 19.1,
+    top: 12.7,
+    bottom: 12.7,
+    right: 12.7,
+    left: 12.7,
   },
   wide: {
-    top: 25.4, right: 50.8, bottom: 25.4, left: 50.8,
+    top: 35,
+    bottom: 35,
+    right: 40,
+    left: 40,
   },
+  'hancom-office': {
+    top: 20, bottom: 15, right: 30, left: 30,
+  },
+  'legal-docu': {
+    top: 45,
+    bottom: 30,
+    right: 20,
+    left: 20,
+  },
+  'official-docu': {
+    top: 15,
+    bottom: 15,
+    right: 20,
+    left: 20,
+  },
+};
+
+export const getMarginConfig = (configKey: CommonMarginName = 'basic'): MarginConfig => {
+  const config = commonMarginConfigs[configKey];
+  if (!config) {
+    throw new Error(`Invalid margin config key: ${configKey}`);
+  }
+  return config;
 };
 
 /**
  * The common margin name for the default margin configuration.
  */
-export const DEFAULT_PAGE_MARGIN_NAME: CommonMarginName = 'normal';
+export const DEFAULT_PAGE_MARGIN_NAME: CommonMarginName = 'basic';
 
 /**
  * Standard margins are 1 inch or 25.4mm on all sides.
  */
-export const DEFAULT_PAGE_MARGIN_CONFIG: MarginConfig = commonMarginConfigs[DEFAULT_PAGE_MARGIN_NAME];
+export const DEFAULT_PAGE_MARGIN_CONFIG: MarginConfig = getMarginConfig();
 
 /**
  * Default x margin configuration.
