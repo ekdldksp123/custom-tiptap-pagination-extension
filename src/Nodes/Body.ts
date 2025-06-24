@@ -15,6 +15,7 @@ import { calculateBodyDimensions } from '../utils/pageRegion/dimensions';
 import { constructChildOnlyClipboardPlugin } from '../utils/clipboard';
 import { addNodeAttributes } from '../utils/attributes/addAttributes';
 import { getPageNodeAndPosition } from '../utils/nodes/page/pagePosition';
+// import { getPageNumber } from '../utils/nodes/page/pageNumber';
 
 const baseElement = 'div' as const;
 const bodyAttribute = 'data-page-body' as const;
@@ -62,8 +63,6 @@ export const BodyNode = Node.create({
       const margin = calculateShorthandMargins(calculatedMargins);
       console.log('body margin:', margin);
       dom.style.margin = margin;
-
-      // dom.style.border = "1px solid #ccc";
 
       dom.style.overflow = 'hidden';
       dom.style.position = 'relative';

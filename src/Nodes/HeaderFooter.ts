@@ -74,8 +74,6 @@ export const HeaderFooterNode = Node.create({
           break;
       }
 
-      //   dom.style.border = '1px solid #ccc';
-
       dom.style.overflow = 'hidden';
       dom.style.position = 'absolute';
       dom.style.boxSizing = 'border-box';
