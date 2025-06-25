@@ -44,7 +44,7 @@ export const BodyNode = Node.create({
       const { editor, node, getPos } = props;
       const pos = getPos();
 
-      console.log('Body.addNodeView - node.attrs:', node.attrs);
+      // console.log('Body.addNodeView - node.attrs:', node.attrs);
 
       const { node: pageNode } = getPageNodeAndPosition(editor.state.doc, pos);
       if (!pageNode) {
@@ -61,7 +61,7 @@ export const BodyNode = Node.create({
       dom.style.height = mm(height);
       dom.style.width = mm(width);
       const margin = calculateShorthandMargins(calculatedMargins);
-      console.log('body margin:', margin);
+      // console.log('body margin:', margin);
       dom.style.margin = margin;
 
       dom.style.overflow = 'hidden';

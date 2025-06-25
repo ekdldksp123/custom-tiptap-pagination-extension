@@ -67,7 +67,7 @@ export const calculateBodyMargins = (editor: Editor): MarginConfig => {
   // 임시로 항상 defaultMarginConfig를 사용하도록 변경
   // Copy the default margin config to avoid modifying the original.
   const { ...bodyMargins } = defaultMarginConfig; // bodyNodeMargins ?? defaultMarginConfig;
-  console.log('calculateBodyMargins - final bodyMargins:', bodyMargins);
+  // console.log('calculateBodyMargins - final bodyMargins:', bodyMargins);
 
   return bodyMargins;
 };
