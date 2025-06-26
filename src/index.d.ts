@@ -4,14 +4,14 @@
  * @description TypeScript types for the package
  */
 
-import { PaginationOptions } from "./PaginationExtension";
-import type { Extension, Node } from "@tiptap/core";
+import type { Extension, Node } from '@tiptap/core';
+import { PaginationOptions } from './PaginationExtension';
 
-declare module "tiptap-extension-pagination" {
-    export const PageNode: Node;
-    export const BodyNode: Node;
-    export const HeaderFooterNode: Node;
+declare module 'inline-extension-pagination' {
+  export const PageNode: Node;
+  export const BodyNode: Node;
+  export const HeaderFooterNode: Node;
 
-    const Pagination: Extension<PaginationOptions>;
-    export default Pagination;
+  const Pagination: Extension<PaginationOptions>;
+  export default Pagination;
 }
