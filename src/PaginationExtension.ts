@@ -207,29 +207,6 @@ declare module '@tiptap/core' {
       setDocumentDefaultPageMargins: () => ReturnType;
 
       /**
-             * Set the default margin name and apply it to the document.
-             *
-             * @param marginName The margin name to set as default
-             * @example editor.commands.setDocumentDefaultMarginName("narrow")
-             */
-      //   setDocumentDefaultMarginName: (marginName: CommonMarginName) => ReturnType;
-
-      //   /**
-      //          * Update the document margins using a specific margin name.
-      //          *
-      //          * @param marginName The margin name to apply
-      //          * @example editor.commands.updateDocumentMarginsByName("wide")
-      //          */
-      //   updateDocumentMarginsByName: (marginName: CommonMarginName) => ReturnType;
-
-      //   /**
-      //          * Get the current default margin name.
-      //          *
-      //          * @example editor.commands.getCurrentDefaultMarginName()
-      //          */
-      //   getCurrentDefaultMarginName: () => ReturnType;
-
-      /**
              * Set the page margins for a specific page.
              *
              * @param pageNum The page number (0-indexed)

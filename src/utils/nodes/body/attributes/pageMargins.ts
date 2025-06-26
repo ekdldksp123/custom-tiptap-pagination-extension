@@ -10,13 +10,15 @@ import { Transaction } from '@tiptap/pm/state';
 import { BODY_NODE_ATTR_KEYS } from '../../../../constants/body';
 import { MarginConfig, MultiAxisSide, PageSide } from '../../../../types/page';
 import { setPageNodePosSideConfig } from '../../../setSideConfig';
-import { mm } from '../../../units';
+import { px } from '../../../units';
 import { getBodyNodeMargins } from '../body';
 import { getPageRegionAttributeByPageNum } from '../../../pageRegion/getAttributes';
 import { getPaginationExtensionOptions } from '../../../options';
 import { setPageNodeAttribute } from '../../page/attributes/setPageAttributes';
 import { isPageNode } from '../../page/page';
 import { pageSides } from '../../../../constants/pageSides';
+import { DEFAULT_PAGE_MARGIN_CONFIG } from '../../../../constants/pageMargins';
+import { mmToPx } from '../../../window';
 
 /**
  * Checks if a (single) margin is valid.
@@ -61,19 +63,15 @@ export const getPageNumPageMargins = (editor: Editor, pageNum: number): MarginCo
  * @param bodyNode - The body node to calculate the margins for.
  * @returns {MarginConfig} The effective margins of the body node.
  */
-export const calculateBodyMargins = (editor: Editor): MarginConfig => {
-  const { defaultMarginConfig } = getPaginationExtensionOptions(editor);
-
-  // 임시로 항상 defaultMarginConfig를 사용하도록 변경
+export const calculateBodyMargins = (bodyNode: PMNode): MarginConfig => {
   // Copy the default margin config to avoid modifying the original.
-  const { ...bodyMargins } = defaultMarginConfig; // bodyNodeMargins ?? defaultMarginConfig;
-  // console.log('calculateBodyMargins - final bodyMargins:', bodyMargins);
+  const { ...bodyMargins } = getBodyNodeMargins(bodyNode) ?? DEFAULT_PAGE_MARGIN_CONFIG;
 
   return bodyMargins;
 };
 
 /**
- * Converts a margin config to a CSS string using millimeters as the unit.
+ * Converts a margin config to a CSS string using pixels as the unit.
  *
  * @param pageMargins - The page margins to convert to a CSS string.
  * @returns {string} The CSS string representation of the page margins. As per MDN reference, the
@@ -84,7 +82,7 @@ export const calculateShorthandMargins = (pageMargins: MarginConfig): string => 
     top, right, bottom, left,
   } = pageMargins;
 
-  const padding = [top, right, bottom, left].map(mm).join(' ');
+  const padding = [top, right, bottom, left].map((val) => px(mmToPx(val))).join(' ');
   return padding;
 };
 
