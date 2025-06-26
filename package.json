@@ -1,6 +1,6 @@
 {
     "name": "inline-extension-pagination",
-    "version": "2.1.4",
+    "version": "0.0.0",
     "description": "Add pagination to your Tiptap editor",
     "keywords": [
         "tiptap",
@@ -8,6 +8,11 @@
         "editor",
         "rich-text"
     ],
+    "author": {
+        "name": "Vinchae Kim",
+        "email": "punchlips97@gmail.com",
+        "url": "https://github.com/ekdldksp123"
+    },
     "license": "ISC",
     "type": "module",
     "main": "dist/index.js",
