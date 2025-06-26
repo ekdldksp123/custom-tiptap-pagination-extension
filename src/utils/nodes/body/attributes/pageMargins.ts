@@ -4,17 +4,21 @@
  * @description Utility functions for body margins
  */
 
-import { Dispatch, Editor } from "@tiptap/core";
-import { Node as PMNode } from "@tiptap/pm/model";
-import { Transaction } from "@tiptap/pm/state";
-import { DEFAULT_PAGE_MARGIN_CONFIG } from "../../../../constants/pageMargins";
-import { BODY_NODE_ATTR_KEYS } from "../../../../constants/body";
-import { MarginConfig, MultiAxisSide } from "../../../../types/page";
-import { setPageNodePosSideConfig, updatePageSideConfig } from "../../../setSideConfig";
-import { mm } from "../../../units";
-import { getBodyNodeMargins } from "../body";
-import { getPageRegionAttributeByPageNum } from "../../../pageRegion/getAttributes";
-import { getPaginationExtensionOptions } from "../../../options";
+import { Dispatch, Editor } from '@tiptap/core';
+import { Node as PMNode } from '@tiptap/pm/model';
+import { Transaction } from '@tiptap/pm/state';
+import { BODY_NODE_ATTR_KEYS } from '../../../../constants/body';
+import { MarginConfig, MultiAxisSide, PageSide } from '../../../../types/page';
+import { setPageNodePosSideConfig } from '../../../setSideConfig';
+import { px } from '../../../units';
+import { getBodyNodeMargins } from '../body';
+import { getPageRegionAttributeByPageNum } from '../../../pageRegion/getAttributes';
+import { getPaginationExtensionOptions } from '../../../options';
+import { setPageNodeAttribute } from '../../page/attributes/setPageAttributes';
+import { isPageNode } from '../../page/page';
+import { pageSides } from '../../../../constants/pageSides';
+import { DEFAULT_PAGE_MARGIN_CONFIG } from '../../../../constants/pageMargins';
+import { mmToPx } from '../../../window';
 
 /**
  * Checks if a (single) margin is valid.
@@ -23,9 +27,7 @@ import { getPaginationExtensionOptions } from "../../../options";
  * @param margin - The margin to check.
  * @returns {boolean} True if the margin is valid, false otherwise.
  */
-export const isMarginValid = (margin: number): boolean => {
-    return margin >= 0 && isFinite(margin);
-};
+export const isMarginValid = (margin: number): boolean => margin >= 0 && Number.isFinite(margin);
 
 /**
  * Checks if the page margins are valid.
@@ -34,9 +36,7 @@ export const isMarginValid = (margin: number): boolean => {
  * @param pageMargins - The page margins to check.
  * @returns {boolean} True if the page margins are valid, false otherwise.
  */
-export const isValidPageMargins = (pageMargins: MarginConfig): boolean => {
-    return Object.values(pageMargins).every(isMarginValid);
-};
+export const isValidPageMargins = (pageMargins: MarginConfig): boolean => Object.values(pageMargins).every(isMarginValid);
 
 /**
  * Retrieves the page margin config of a specific body using the editor instance.
@@ -46,42 +46,44 @@ export const isValidPageMargins = (pageMargins: MarginConfig): boolean => {
  * @param pageNum - The page number to retrieve the page margin config for.
  * @returns {MarginConfig} The page margin config of the specified page or default.
  */
-export const getPageNumPageMargins = (editor: Editor, pageNum: number): MarginConfig =>
-    getPageRegionAttributeByPageNum(
-        editor.state,
-        pageNum,
-        "body",
-        getPaginationExtensionOptions(editor).defaultMarginConfig,
-        getBodyNodeMargins
-    );
+export const getPageNumPageMargins = (editor: Editor, pageNum: number): MarginConfig => getPageRegionAttributeByPageNum(
+  editor.state,
+  pageNum,
+  'body',
+  getPaginationExtensionOptions(editor).defaultMarginConfig,
+  getBodyNodeMargins,
+);
 
 /**
  * Calculate the effective DOM margins of the body node. Takes into account
  * what the margins should be to ensure the header and footer nodes are
  * visible on the page.
  *
+ * @param editor - The editor instance to get default margin config from.
  * @param bodyNode - The body node to calculate the margins for.
  * @returns {MarginConfig} The effective margins of the body node.
  */
 export const calculateBodyMargins = (bodyNode: PMNode): MarginConfig => {
-    // Copy the default margin config to avoid modifying the original.
-    const { ...bodyMargins } = getBodyNodeMargins(bodyNode) ?? DEFAULT_PAGE_MARGIN_CONFIG;
+  // Copy the default margin config to avoid modifying the original.
+  const { ...bodyMargins } = getBodyNodeMargins(bodyNode) ?? DEFAULT_PAGE_MARGIN_CONFIG;
 
-    return bodyMargins;
+  return bodyMargins;
 };
 
 /**
- * Converts a margin config to a CSS string using millimeters as the unit.
+ * Converts a margin config to a CSS string using pixels as the unit.
  *
  * @param pageMargins - The page margins to convert to a CSS string.
  * @returns {string} The CSS string representation of the page margins. As per MDN reference, the
  * order is (top, right, bottom, left). See {@link https://developer.mozilla.org/en-US/docs/Web/CSS/padding}.
  */
 export const calculateShorthandMargins = (pageMargins: MarginConfig): string => {
-    const { top, right, bottom, left } = pageMargins;
+  const {
+    top, right, bottom, left,
+  } = pageMargins;
 
-    const padding = [top, right, bottom, left].map(mm).join(" ");
-    return padding;
+  const padding = [top, right, bottom, left].map((val) => px(mmToPx(val))).join(' ');
+  return padding;
 };
 
 /**
@@ -95,23 +97,21 @@ export const calculateShorthandMargins = (pageMargins: MarginConfig): string => 
  * @returns {boolean} True if the page margins were set, false otherwise.
  */
 export const setBodyNodePosPageMargins = (
-    tr: Transaction,
-    dispatch: Dispatch,
-    pagePos: number,
-    bodyNode: PMNode,
-    pageMargins: MarginConfig
-): boolean => {
-    return setPageNodePosSideConfig(
-        tr,
-        dispatch,
-        pagePos,
-        bodyNode,
-        pageMargins,
-        isValidPageMargins,
-        getBodyNodeMargins,
-        BODY_NODE_ATTR_KEYS.pageMargins
-    );
-};
+  tr: Transaction,
+  dispatch: Dispatch,
+  pagePos: number,
+  bodyNode: PMNode,
+  pageMargins: MarginConfig,
+): boolean => setPageNodePosSideConfig(
+  tr,
+  dispatch,
+  pagePos,
+  bodyNode,
+  pageMargins,
+  isValidPageMargins,
+  getBodyNodeMargins,
+  BODY_NODE_ATTR_KEYS.pageMargins,
+);
 
 /**
  * Updates the margin on the given page. Does not dispatch the transaction.
@@ -124,15 +124,34 @@ export const setBodyNodePosPageMargins = (
  * @returns {boolean} True if the margin was updated, false otherwise.
  */
 export const updateBodyMargin = (tr: Transaction, pagePos: number, bodyNode: PMNode, margin: MultiAxisSide, value: number): boolean => {
-    return updatePageSideConfig(
-        tr,
-        pagePos,
-        bodyNode,
-        margin,
-        value,
-        getBodyNodeMargins,
-        isValidPageMargins,
-        DEFAULT_PAGE_MARGIN_CONFIG,
-        BODY_NODE_ATTR_KEYS.pageMargins
-    );
+  if (!isPageNode(bodyNode)) {
+    return false;
+  }
+
+  const existingConfig = getBodyNodeMargins(bodyNode);
+  if (!existingConfig || !isValidPageMargins(existingConfig)) {
+    throw new Error('Body node does not have valid margins set. This should not happen in a properly initialized document.');
+  }
+
+  const updatedConfig: MarginConfig = { ...existingConfig };
+
+  if ((pageSides as MultiAxisSide[]).includes(margin)) {
+    updatedConfig[margin as PageSide] = value;
+  } else {
+    switch (margin) {
+      case 'x':
+        updatedConfig.left = value;
+        updatedConfig.right = value;
+        break;
+      case 'y':
+        updatedConfig.top = value;
+        updatedConfig.bottom = value;
+        break;
+      default:
+        console.error('Unhandled margin side', margin);
+        return false;
+    }
+  }
+
+  return setPageNodeAttribute(tr, pagePos, bodyNode, BODY_NODE_ATTR_KEYS.pageMargins, updatedConfig);
 };

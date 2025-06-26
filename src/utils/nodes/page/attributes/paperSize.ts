@@ -4,23 +4,23 @@
  * @description Utility functions for paper sizes.
  */
 
-import { Transaction } from "@tiptap/pm/state";
-import { Dispatch, Editor } from "@tiptap/core";
-import { Node as PMNode } from "@tiptap/pm/model";
-import { DEFAULT_PAPER_SIZE, paperDimensions } from "../../../../constants/paperSize";
-import { PAGE_NODE_ATTR_KEYS } from "../../../../constants/page";
-import { DEFAULT_PAPER_ORIENTATION } from "../../../../constants/paperOrientation";
-import { PaperOrientation, PaperDimensions, PaperSize } from "../../../../types/paper";
-import { PageNodeAttributes, PageContentPixelDimensions } from "../../../../types/page";
-import { Nullable } from "../../../../types/record";
-import { isPageNode } from "../page";
-import { getPageAttributeByPageNum } from "../pageNumber";
-import { mmToPixels } from "../../../window";
-import { nodeHasAttribute } from "../../../attributes/getAttributes";
-import { setPageNodeAttribute } from "./setPageAttributes";
-import { getPageNodePaperOrientation } from "./paperOrientation";
-import { BodyNodeAttributes } from "../../../../types/body";
-import { getPaginationExtensionOptions } from "../../../options";
+import { Transaction } from '@tiptap/pm/state';
+import { Dispatch, Editor } from '@tiptap/core';
+import { Node as PMNode } from '@tiptap/pm/model';
+import { DEFAULT_PAPER_SIZE, paperDimensions } from '../../../../constants/paperSize';
+import { PAGE_NODE_ATTR_KEYS } from '../../../../constants/page';
+import { DEFAULT_PAPER_ORIENTATION } from '../../../../constants/paperOrientation';
+import { PaperOrientation, PaperDimensions, PaperSize } from '../../../../types/paper';
+import { PageNodeAttributes, PageContentPixelDimensions } from '../../../../types/page';
+import { Nullable } from '../../../../types/record';
+import { isPageNode } from '../page';
+import { getPageAttributeByPageNum } from '../pageNumber';
+import { mmToPx } from '../../../window';
+import { nodeHasAttribute } from '../../../attributes/getAttributes';
+import { setPageNodeAttribute } from './setPageAttributes';
+import { getPageNodePaperOrientation } from './paperOrientation';
+import { BodyNodeAttributes } from '../../../../types/body';
+import { getPaginationExtensionOptions } from '../../../options';
 
 /**
  * Check if the given paper size is valid.
@@ -28,9 +28,7 @@ import { getPaginationExtensionOptions } from "../../../options";
  * @param paperSize - The paper size to check.
  * @returns {boolean} True if the paper size is valid, false otherwise.
  */
-export const isValidPaperSize = (paperSize: PaperSize): boolean => {
-    return paperSize in paperDimensions;
-};
+export const isValidPaperSize = (paperSize: PaperSize): boolean => paperSize in paperDimensions;
 
 /**
  * Given a paper size, return the dimensions of the paper in millimeters.
@@ -40,16 +38,15 @@ export const isValidPaperSize = (paperSize: PaperSize): boolean => {
  * @returns {PaperDimensions} - The dimensions of the paper
  */
 export const getPaperDimensions = (paperSize: PaperSize, orientation: PaperOrientation): PaperDimensions => {
-    if (!isValidPaperSize(paperSize)) {
-        paperSize = DEFAULT_PAPER_SIZE;
-    }
+  if (!isValidPaperSize(paperSize)) {
+    paperSize = DEFAULT_PAPER_SIZE;
+  }
 
-    const dimensions = paperDimensions[paperSize];
-    if (orientation === "landscape") {
-        return flipDimensions(dimensions);
-    } else {
-        return dimensions;
-    }
+  const dimensions = paperDimensions[paperSize];
+  if (orientation === 'landscape') {
+    return flipDimensions(dimensions);
+  }
+  return dimensions;
 };
 
 /**
@@ -59,9 +56,9 @@ export const getPaperDimensions = (paperSize: PaperSize, orientation: PaperOrien
  * @returns {PaperDimensions} - The dimensions of the paper
  */
 export const getPaperDimensionsFromPageNode = (pageNode: PMNode): PaperDimensions => {
-    const paperSize = getPageNodePaperSize(pageNode) ?? DEFAULT_PAPER_SIZE;
-    const paperOrientation = getPageNodePaperOrientation(pageNode) ?? DEFAULT_PAPER_ORIENTATION;
-    return getPaperDimensions(paperSize, paperOrientation);
+  const paperSize = getPageNodePaperSize(pageNode) ?? DEFAULT_PAPER_SIZE;
+  const paperOrientation = getPageNodePaperOrientation(pageNode) ?? DEFAULT_PAPER_ORIENTATION;
+  return getPaperDimensions(paperSize, paperOrientation);
 };
 
 /**
@@ -70,9 +67,7 @@ export const getPaperDimensionsFromPageNode = (pageNode: PMNode): PaperDimension
  * @param dimensions - The dimensions to flip.
  * @returns {PaperDimensions} The flipped dimensions.
  */
-export const flipDimensions = (dimensions: PaperDimensions): PaperDimensions => {
-    return { width: dimensions.height, height: dimensions.width };
-};
+export const flipDimensions = (dimensions: PaperDimensions): PaperDimensions => ({ width: dimensions.height, height: dimensions.width });
 
 /**
  * Calculates the pixel width and height of a given paper size.
@@ -82,24 +77,36 @@ export const flipDimensions = (dimensions: PaperDimensions): PaperDimensions => 
  * @returns {PageContentPixelDimensions} The height and width of the page in pixels.
  */
 export const calculatePageContentPixelDimensions = (
-    pageNodeAttributes: PageNodeAttributes,
-    bodyNodeAttributes: BodyNodeAttributes
+  pageNodeAttributes: PageNodeAttributes,
+  bodyNodeAttributes: BodyNodeAttributes,
 ): PageContentPixelDimensions => {
-    const { paperSize, paperOrientation, pageBorders } = pageNodeAttributes;
-    const { width: paperWidth, height: paperHeight } = getPaperDimensions(paperSize, paperOrientation);
+  const { paperSize, paperOrientation, pageBorders } = pageNodeAttributes;
+  const { width: paperWidth, height: paperHeight } = getPaperDimensions(paperSize, paperOrientation);
 
-    const { top: marginTop, left: marginLeft, right: marginRight, bottom: marginBottom } = bodyNodeAttributes.pageMargins;
-    const verticalMargins = marginTop + marginBottom;
-    const horizontalMargins = marginLeft + marginRight;
+  const {
+    top: marginTop, left: marginLeft, right: marginRight, bottom: marginBottom,
+  } = bodyNodeAttributes.pageMargins;
+  const verticalMargins = marginTop + marginBottom;
+  const horizontalMargins = marginLeft + marginRight;
 
-    const { top: borderTop, right: borderRight, bottom: borderBottom, left: borderLeft } = pageBorders;
-    const verticalBorders = borderTop + borderBottom;
-    const horizontalBorders = borderLeft + borderRight;
+  const {
+    top: borderTop, right: borderRight, bottom: borderBottom, left: borderLeft,
+  } = pageBorders;
+  const verticalBorders = borderTop + borderBottom;
+  const horizontalBorders = borderLeft + borderRight;
+  console.log('calculatePageContentPixelDimensions - paperWidth:', paperWidth);
+  console.log('calculatePageContentPixelDimensions - paperHeight:', paperHeight);
+  console.log('calculatePageContentPixelDimensions - verticalMargins:', verticalMargins);
+  console.log('calculatePageContentPixelDimensions - horizontalMargins:', horizontalMargins);
+  console.log('calculatePageContentPixelDimensions - verticalBorders:', verticalBorders);
+  console.log('calculatePageContentPixelDimensions - horizontalBorders:', horizontalBorders);
 
-    const bodyHeight = mmToPixels(paperHeight - verticalMargins) - verticalBorders;
-    const bodyWidth = mmToPixels(paperWidth - horizontalMargins) - horizontalBorders;
+  const bodyHeight = mmToPx(paperHeight - verticalMargins) - verticalBorders;
+  const bodyWidth = mmToPx(paperWidth - horizontalMargins) - horizontalBorders;
+  console.log('calculatePageContentPixelDimensions - bodyWidth:', bodyWidth);
+  console.log('calculatePageContentPixelDimensions - bodyHeight:', bodyHeight);
 
-    return { bodyHeight, bodyWidth };
+  return { bodyHeight, bodyWidth };
 };
 
 /**
@@ -108,9 +115,7 @@ export const calculatePageContentPixelDimensions = (
  * @param pageNode - The page node to check.
  * @returns {boolean} True if the page node has a paper size attribute, false otherwise.
  */
-export const pageNodeHasPageSize = (pageNode: PMNode): boolean => {
-    return nodeHasAttribute(pageNode, PAGE_NODE_ATTR_KEYS.paperSize);
-};
+export const pageNodeHasPageSize = (pageNode: PMNode): boolean => nodeHasAttribute(pageNode, PAGE_NODE_ATTR_KEYS.paperSize);
 
 /**
  * Get the paper size of a particular page node in the document.
@@ -120,8 +125,8 @@ export const pageNodeHasPageSize = (pageNode: PMNode): boolean => {
  * if the paper size is not set.
  */
 export const getPageNodePaperSize = (pageNode: PMNode): Nullable<PaperSize> => {
-    const { attrs } = pageNode;
-    return attrs[PAGE_NODE_ATTR_KEYS.paperSize];
+  const { attrs } = pageNode;
+  return attrs[PAGE_NODE_ATTR_KEYS.paperSize];
 };
 
 /**
@@ -132,8 +137,7 @@ export const getPageNodePaperSize = (pageNode: PMNode): Nullable<PaperSize> => {
  * @param pageNum - The page number to retrieve the paper size for.
  * @returns {PaperSize} The paper size of the specified page or default.
  */
-export const getPageNumPaperSize = (editor: Editor, pageNum: number): PaperSize =>
-    getPageAttributeByPageNum(editor.state, pageNum, getPaginationExtensionOptions(editor).defaultPaperSize, getPageNodePaperSize);
+export const getPageNumPaperSize = (editor: Editor, pageNum: number): PaperSize => getPageAttributeByPageNum(editor.state, pageNum, getPaginationExtensionOptions(editor).defaultPaperSize, getPageNodePaperSize);
 
 /**
  * Set the paper size for a page node at the specified position.
@@ -145,13 +149,13 @@ export const getPageNumPaperSize = (editor: Editor, pageNum: number): PaperSize 
  * @returns {boolean} True if the paper size was set, false otherwise.
  */
 export const setPagePaperSize = (tr: Transaction, dispatch: Dispatch, pagePos: number, paperSize: PaperSize): boolean => {
-    const pageNode = tr.doc.nodeAt(pagePos);
-    if (!pageNode) {
-        console.error("No node found at pos:", pagePos);
-        return false;
-    }
+  const pageNode = tr.doc.nodeAt(pagePos);
+  if (!pageNode) {
+    console.error('No node found at pos:', pagePos);
+    return false;
+  }
 
-    return setPageNodePosPaperSize(tr, dispatch, pagePos, pageNode, paperSize);
+  return setPageNodePosPaperSize(tr, dispatch, pagePos, pageNode, paperSize);
 };
 
 /**
@@ -165,31 +169,31 @@ export const setPagePaperSize = (tr: Transaction, dispatch: Dispatch, pagePos: n
  * @returns {boolean} True if the paper size was set, false otherwise.
  */
 export const setPageNodePosPaperSize = (
-    tr: Transaction,
-    dispatch: Dispatch,
-    pagePos: number,
-    pageNode: PMNode,
-    paperSize: PaperSize
+  tr: Transaction,
+  dispatch: Dispatch,
+  pagePos: number,
+  pageNode: PMNode,
+  paperSize: PaperSize,
 ): boolean => {
-    if (!dispatch) return false;
+  if (!dispatch) return false;
 
-    if (!isValidPaperSize(paperSize)) {
-        console.warn(`Invalid paper size: ${paperSize}`);
-        return false;
-    }
+  if (!isValidPaperSize(paperSize)) {
+    console.warn(`Invalid paper size: ${paperSize}`);
+    return false;
+  }
 
-    if (!isPageNode(pageNode)) {
-        console.error("Unexpected! Node at pos:", pagePos, "is not a page node!");
-        return false;
-    }
+  if (!isPageNode(pageNode)) {
+    console.error('Unexpected! Node at pos:', pagePos, 'is not a page node!');
+    return false;
+  }
 
-    if (getPageNodePaperSize(pageNode) === paperSize) {
-        // Paper size is already set
-        return false;
-    }
+  if (getPageNodePaperSize(pageNode) === paperSize) {
+    // Paper size is already set
+    return false;
+  }
 
-    setPageNodeAttribute(tr, pagePos, pageNode, PAGE_NODE_ATTR_KEYS.paperSize, paperSize);
+  setPageNodeAttribute(tr, pagePos, pageNode, PAGE_NODE_ATTR_KEYS.paperSize, paperSize);
 
-    dispatch(tr);
-    return true;
+  dispatch(tr);
+  return true;
 };
