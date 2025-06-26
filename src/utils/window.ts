@@ -11,11 +11,10 @@ import { pythagoreanTheorem } from './math';
  * Calculates the DPI of the window.
  * @returns The DPI of the window.
  */
-const calculateWindowDPI = (): number => {
+export const calculateWindowDPI = (): number => {
   const ratio = pythagoreanTheorem(window.screen.width, window.screen.height)
         / pythagoreanTheorem(window.screen.availWidth, window.screen.availHeight);
   const dpi = ratio * STANDARD_PIXELS_PER_INCH;
-
   return dpi;
 };
 
@@ -26,8 +25,13 @@ const calculateWindowDPI = (): number => {
  * @returns The length in pixels.
  */
 // eslint-disable-next-line import/prefer-default-export
-export const mmToPixels = (mm: number): number => {
+export const mmToPx = (mm: number): number => {
   const dpi = calculateWindowDPI();
   const inches = mm / MM_PER_INCH;
   return inches * dpi;
+};
+
+export const pxToMm = (px: number) => {
+  const dpi = calculateWindowDPI();
+  return (px * MM_PER_INCH) / dpi;
 };

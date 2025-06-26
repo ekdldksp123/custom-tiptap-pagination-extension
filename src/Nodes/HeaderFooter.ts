@@ -8,7 +8,7 @@
 import { Node, NodeViewRendererProps, mergeAttributes } from '@tiptap/core';
 import { HEADER_FOOTER_NODE_NAME, HEADER_FOOTER_ATTRIBUTES, FOOTER_DEFAULT_ATTRIBUTES } from '../constants/pageRegions';
 import { constructChildOnlyClipboardPlugin } from '../utils/clipboard';
-import { mm } from '../utils/units';
+import { px } from '../utils/units';
 import { calculateHeaderFooterDimensions } from '../utils/pageRegion/dimensions';
 import {
   getHeaderFooterNodePageEndOffset,
@@ -19,6 +19,7 @@ import {
 import { addNodeAttributes } from '../utils/attributes/addAttributes';
 import { parseHTMLNode } from '../utils/nodes/node';
 import { getPageNodeAndPosition } from '../utils/nodes/page/pagePosition';
+import { mmToPx } from '../utils/window';
 
 const baseElement = 'div' as const;
 const headerFooterAttribute = 'data-page-header-footer' as const;
@@ -61,16 +62,21 @@ export const HeaderFooterNode = Node.create({
       const endOffset = getHeaderFooterNodePageEndOffset(node) ?? FOOTER_DEFAULT_ATTRIBUTES.pageEndOffset;
       const xMargins = getHeaderFooterNodeXMargins(node) ?? FOOTER_DEFAULT_ATTRIBUTES.xMargins;
 
-      dom.style.height = mm(height);
-      dom.style.width = mm(width);
-      dom.style.left = mm(xMargins.left);
+      // dom.style.height = mm(height);
+      // dom.style.width = mm(width);
+      // dom.style.left = mm(xMargins.left);
+      dom.style.height = px(mmToPx(height));
+      dom.style.width = px(mmToPx(width));
+      dom.style.left = px(mmToPx(xMargins.left));
       // eslint-disable-next-line default-case
       switch (pageRegionType) {
         case 'header':
-          dom.style.top = mm(endOffset);
+          // dom.style.top = mm(endOffset);
+          dom.style.top = px(mmToPx(endOffset));
           break;
         case 'footer':
-          dom.style.bottom = mm(endOffset);
+          // dom.style.bottom = mm(endOffset);
+          dom.style.bottom = px(mmToPx(endOffset));
           break;
       }
 

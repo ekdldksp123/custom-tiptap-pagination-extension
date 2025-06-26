@@ -1,3 +1,4 @@
+/* eslint-disable import/prefer-default-export */
 /**
  * @point body 스타일 관리하는 부분
  * @file /src/Nodes/Body.ts
@@ -10,11 +11,12 @@ import { BODY_ATTRIBUTES, BODY_NODE_NAME } from '../constants/body';
 import { isBodyNode } from '../utils/nodes/body/body';
 import { parseHTMLNode } from '../utils/nodes/node';
 import { calculateShorthandMargins, calculateBodyMargins } from '../utils/nodes/body/attributes/pageMargins';
-import { mm } from '../utils/units';
+import { px } from '../utils/units';
 import { calculateBodyDimensions } from '../utils/pageRegion/dimensions';
 import { constructChildOnlyClipboardPlugin } from '../utils/clipboard';
 import { addNodeAttributes } from '../utils/attributes/addAttributes';
 import { getPageNodeAndPosition } from '../utils/nodes/page/pagePosition';
+import { mmToPx } from '../utils/window';
 // import { getPageNumber } from '../utils/nodes/page/pageNumber';
 
 const baseElement = 'div' as const;
@@ -58,8 +60,10 @@ export const BodyNode = Node.create({
       const { width, height } = calculateBodyDimensions(editor, pageNode, node);
       const calculatedMargins = calculateBodyMargins(editor);
 
-      dom.style.height = mm(height);
-      dom.style.width = mm(width);
+      // dom.style.height = mm(height);
+      // dom.style.width = mm(width);
+      dom.style.height = px(mmToPx(height));
+      dom.style.width = px(mmToPx(width));
       const margin = calculateShorthandMargins(calculatedMargins);
       // console.log('body margin:', margin);
       dom.style.margin = margin;

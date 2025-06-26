@@ -26,6 +26,7 @@ export { pageSides } from './constants/pageSides';
 export { DEFAULT_PAGE_MARGIN_NAME, DEFAULT_PAGE_MARGIN_CONFIG, commonMarginConfigs } from './constants/pageMargins';
 export { DEFAULT_PAGE_BORDER_CONFIG } from './constants/pageBorders';
 export { DEFAULT_PAGE_AMENDMENT_CONFIG } from './constants/pageAmendment';
+export { MM_PER_INCH, STANDARD_PIXELS_PER_INCH } from './constants/sizing';
 
 // === Nodes ===
 export { PageNode } from './Nodes/Page';
@@ -43,7 +44,8 @@ export { getPageNumPageMargins } from './utils/nodes/body/attributes/pageMargins
 export { getPageNumPageBorders, getPageNodePageBorders } from './utils/nodes/page/attributes/pageBorders';
 export { getBodyNodeMargins } from './utils/nodes/body/body';
 export { doesDocHavePageNodes } from './utils/nodes/page/page';
-export { mmToPixels } from './utils/window';
+export { mmToPx, calculateWindowDPI, pxToMm } from './utils/window';
+export { pythagoreanTheorem } from './utils/math';
 
 // === Exports ===
 export default PaginationExtension;

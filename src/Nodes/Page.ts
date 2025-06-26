@@ -12,12 +12,13 @@ import { PAGE_NODE_NAME, DEFAULT_PAGE_GAP, PAGE_ATTRIBUTES } from '../constants/
 import { getPaperDimensionsFromPageNode } from '../utils/nodes/page/attributes/paperSize';
 import { getPageNodePaperColour } from '../utils/nodes/page/attributes/paperColour';
 import { isPageNode } from '../utils/nodes/page/page';
-import { mm, px } from '../utils/units';
+import { px } from '../utils/units';
 // import { calculateShorthandPageBorders, getPageNodePageBorders } from '../utils/nodes/page/attributes/pageBorders';
 import { constructChildOnlyClipboardPlugin } from '../utils/clipboard';
 import { parseHTMLNode } from '../utils/nodes/node';
 import { addNodeAttributes } from '../utils/attributes/addAttributes';
 import { getPageNumber } from '../utils/nodes/page/pageNumber';
+import { mmToPx } from '../utils/window';
 
 const baseElement = 'div' as const;
 const dataPageAttribute = 'data-page' as const;
@@ -59,8 +60,10 @@ export const PageNode = Node.create<PageNodeOptions>({
       dom.classList.add(PAGE_NODE_NAME);
 
       const { width, height } = getPaperDimensionsFromPageNode(node);
-      dom.style.width = mm(width);
-      dom.style.height = mm(height);
+      // dom.style.width = mm(width);
+      // dom.style.height = mm(height);
+      dom.style.width = px(mmToPx(width));
+      dom.style.height = px(mmToPx(height));
 
       // 페이지 번호 계산해서 data-set으로 저장
       const updatePageNumber = () => {
