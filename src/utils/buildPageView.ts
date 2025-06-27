@@ -249,12 +249,6 @@ const measureNodeHeights = (view: EditorView, contentNodes: NodePosArray): numbe
         effectiveHeight += marginBottom;
       }
 
-      // 최소 높이만 보장
-      if (effectiveHeight < MIN_PARAGRAPH_HEIGHT) {
-        console.log(`⚠️ 최소 높이 적용: ${effectiveHeight} → ${MIN_PARAGRAPH_HEIGHT}`);
-        effectiveHeight = MIN_PARAGRAPH_HEIGHT;
-      }
-
       // console.log(`📏 최종 effectiveHeight: ${effectiveHeight}px`);
       return effectiveHeight;
     }
