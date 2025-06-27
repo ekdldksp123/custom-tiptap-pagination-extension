@@ -4,29 +4,27 @@
  * @description Utility functions for paper colours.
  */
 
-import { Transaction } from "@tiptap/pm/state";
-import { Dispatch, Editor } from "@tiptap/core";
-import { Node as PMNode } from "@tiptap/pm/model";
-import { DARK_PAPER_COLOUR, LIGHT_PAPER_COLOUR } from "../../../../constants/paperColours";
-import { PAGE_NODE_ATTR_KEYS } from "../../../../constants/page";
-import { DARK_THEME } from "../../../../constants/theme";
-import { Nullable } from "../../../../types/record";
-import { isPageNode } from "../page";
-import { getPageAttributeByPageNum } from "../pageNumber";
-import { isValidColour } from "../../../colour";
-import { nodeHasAttribute } from "../../../attributes/getAttributes";
-import { getDeviceTheme } from "../../../theme";
-import { setPageNodeAttribute } from "./setPageAttributes";
-import { getPaginationExtensionOptions } from "../../../options";
+import { Transaction } from '@tiptap/pm/state';
+import { Dispatch, Editor } from '@tiptap/core';
+import { Node as PMNode } from '@tiptap/pm/model';
+import { DARK_PAPER_COLOUR, LIGHT_PAPER_COLOUR } from '../../../../constants/paperColours';
+import { PAGE_NODE_ATTR_KEYS } from '../../../../constants/page';
+import { DARK_THEME } from '../../../../constants/theme';
+import { Nullable } from '../../../../types/record';
+import { isPageNode } from '../page';
+import { getPageAttributeByPageNum } from '../pageNumber';
+import { isValidColour } from '../../../colour';
+import { nodeHasAttribute } from '../../../attributes/getAttributes';
+import { getDeviceTheme } from '../../../theme';
+import { setPageNodeAttribute } from './setPageAttributes';
+import { getPaginationExtensionOptions } from '../../../options';
 
 /**
  * Get the paper colour based on the device theme.
  *
  * @returns {string} The paper colour based on the device theme.
  */
-export const getDeviceThemePaperColour = (): string => {
-    return getDeviceTheme() === DARK_THEME ? DARK_PAPER_COLOUR : LIGHT_PAPER_COLOUR;
-};
+export const getDeviceThemePaperColour = (): string => (getDeviceTheme() === DARK_THEME ? DARK_PAPER_COLOUR : LIGHT_PAPER_COLOUR);
 
 /**
  * Retrieves the default paper colour based on the provided editor options.
@@ -37,12 +35,11 @@ export const getDeviceThemePaperColour = (): string => {
  * @returns The default paper colour as a string.
  */
 export const getDefaultPaperColour = (editor: Editor): string => {
-    const paginationOptions = getPaginationExtensionOptions(editor);
-    if (paginationOptions.useDeviceThemeForPaperColour) {
-        return getDeviceThemePaperColour();
-    } else {
-        return paginationOptions.defaultPaperColour;
-    }
+  const paginationOptions = getPaginationExtensionOptions(editor);
+  if (paginationOptions.useDeviceThemeForPaperColour) {
+    return getDeviceThemePaperColour();
+  }
+  return paginationOptions.defaultPaperColour;
 };
 
 /**
@@ -51,9 +48,7 @@ export const getDefaultPaperColour = (editor: Editor): string => {
  * @param pageNode - The page node to check.
  * @returns {boolean} True if the page node has a paper colour attribute, false otherwise.
  */
-export const pageNodeHasPaperColour = (pageNode: PMNode): boolean => {
-    return nodeHasAttribute(pageNode, PAGE_NODE_ATTR_KEYS.paperColour);
-};
+export const pageNodeHasPaperColour = (pageNode: PMNode): boolean => nodeHasAttribute(pageNode, PAGE_NODE_ATTR_KEYS.paperColour);
 
 /**
  * Get the paper colour of a particular page node in the document.
@@ -63,8 +58,8 @@ export const pageNodeHasPaperColour = (pageNode: PMNode): boolean => {
  * if the paper colour is not set.
  */
 export const getPageNodePaperColour = (pageNode: PMNode): Nullable<string> => {
-    const { attrs } = pageNode;
-    return attrs[PAGE_NODE_ATTR_KEYS.paperColour];
+  const { attrs } = pageNode;
+  return attrs[PAGE_NODE_ATTR_KEYS.paperColour];
 };
 
 /**
@@ -76,8 +71,8 @@ export const getPageNodePaperColour = (pageNode: PMNode): Nullable<string> => {
  * @returns {string} The paper color of the specified page or default.
  */
 export const getPageNumPaperColour = (editor: Editor, pageNum: number): string => {
-    const defaultPaperColour = getDefaultPaperColour(editor);
-    return getPageAttributeByPageNum(editor.state, pageNum, defaultPaperColour, getPageNodePaperColour);
+  const defaultPaperColour = getDefaultPaperColour(editor);
+  return getPageAttributeByPageNum(editor.state, pageNum, defaultPaperColour, getPageNodePaperColour);
 };
 
 /**
@@ -91,31 +86,31 @@ export const getPageNumPaperColour = (editor: Editor, pageNum: number): string =
  * @returns {boolean} True if the paper colour was set, false otherwise.
  */
 export const setPageNodePosPaperColour = (
-    tr: Transaction,
-    dispatch: Dispatch,
-    pagePos: number,
-    pageNode: PMNode,
-    paperColour: string
+  tr: Transaction,
+  dispatch: Dispatch,
+  pagePos: number,
+  pageNode: PMNode,
+  paperColour: string,
 ): boolean => {
-    if (!dispatch) return false;
+  if (!dispatch) return false;
 
-    if (!isValidColour(paperColour)) {
-        console.warn("Invalid paper colour:", paperColour);
-        return false;
-    }
+  if (!isValidColour(paperColour)) {
+    console.warn('Invalid paper colour:', paperColour);
+    return false;
+  }
 
-    if (!isPageNode(pageNode)) {
-        console.error("Unexpected! Node at pos:", pagePos, "is not a page node!");
-        return false;
-    }
+  if (!isPageNode(pageNode)) {
+    console.error('Unexpected! Node at pos:', pagePos, 'is not a page node!');
+    return false;
+  }
 
-    if (getPageNodePaperColour(pageNode) === paperColour) {
-        // Paper colour is already set
-        return false;
-    }
+  if (getPageNodePaperColour(pageNode) === paperColour) {
+    // Paper colour is already set
+    return false;
+  }
 
-    setPageNodeAttribute(tr, pagePos, pageNode, PAGE_NODE_ATTR_KEYS.paperColour, paperColour);
+  setPageNodeAttribute(tr, pagePos, pageNode, PAGE_NODE_ATTR_KEYS.paperColour, paperColour);
 
-    dispatch(tr);
-    return true;
+  dispatch(tr);
+  return true;
 };

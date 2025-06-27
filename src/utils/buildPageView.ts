@@ -47,7 +47,7 @@ import { mmToPx } from './window';
  * @param changeType - The type of change (user input or initial load).
  * @returns {void}
  */
-export const buildPageView = (editor: Editor, view: EditorView, options: PaginationOptions, changeType?: string): void => {
+export const buildPageView = (editor: Editor, view: EditorView, options: PaginationOptions, changeType: string): void => {
   const { state, dispatch } = view;
   const { doc } = state;
 
@@ -84,7 +84,7 @@ export const buildPageView = (editor: Editor, view: EditorView, options: Paginat
     const { tr, selection } = state;
     const oldCursorPos = selection.from;
 
-    const { newDoc, oldToNewPosMap } = buildNewDocument(editor, options, contentNodes, nodeHeights, finalChangeType);
+    const { newDoc, oldToNewPosMap } = buildNewDocument(editor, options, contentNodes, nodeHeights, changeType);
 
     // Compare the content of the documents
     if (!newDoc.content.eq(doc.content)) {

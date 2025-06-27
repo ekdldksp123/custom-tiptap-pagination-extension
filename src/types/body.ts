@@ -4,11 +4,11 @@
  * @description Type definitions for body in the editor.
  */
 
-import { MarginConfig } from "./page";
+import { MarginConfig } from './page';
 
 /**
  * Attributes for a body node.
  */
-export type BodyNodeAttributes = {
-    pageMargins: MarginConfig;
-};
+export interface BodyNodeAttributes {
+  pageMargins: MarginConfig;
+}

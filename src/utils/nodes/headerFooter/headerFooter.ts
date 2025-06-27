@@ -4,16 +4,16 @@
  * @description Utility functions for creating custom page regions in the editor.
  */
 
-import { Node as PMNode } from "@tiptap/pm/model";
-import { HeaderNodeAttributes, FooterNodeAttributes, HeaderFooter } from "../../../types/pageRegions";
-import { Nullable } from "../../../types/record";
+import { Node as PMNode } from '@tiptap/pm/model';
+import { HeaderNodeAttributes, FooterNodeAttributes, HeaderFooter } from '../../../types/pageRegions';
+import { Nullable } from '../../../types/record';
 import {
-    HEADER_DEFAULT_ATTRIBUTES,
-    FOOTER_DEFAULT_ATTRIBUTES,
-    HEADER_FOOTER_NODE_ATTR_KEYS,
-    HEADER_FOOTER_NODE_NAME,
-} from "../../../constants/pageRegions";
-import { XMarginConfig } from "../../../types/page";
+  HEADER_DEFAULT_ATTRIBUTES,
+  FOOTER_DEFAULT_ATTRIBUTES,
+  HEADER_FOOTER_NODE_ATTR_KEYS,
+  HEADER_FOOTER_NODE_NAME,
+} from '../../../constants/pageRegions';
+import { XMarginConfig } from '../../../types/page';
 
 /**
  * Determines if the given node is a header node.
@@ -21,9 +21,7 @@ import { XMarginConfig } from "../../../types/page";
  * @param node - The node to check.
  * @returns {boolean} True if the node is a header node, false otherwise.
  */
-export const isHeaderFooterNode = (node: PMNode): boolean => {
-    return node.type.name === HEADER_FOOTER_NODE_NAME;
-};
+export const isHeaderFooterNode = (node: PMNode): boolean => node.type.name === HEADER_FOOTER_NODE_NAME;
 
 /**
  * Get the type of the header or footer node.
@@ -32,8 +30,8 @@ export const isHeaderFooterNode = (node: PMNode): boolean => {
  * @returns {Nullable<HeaderFooter>} The type of the specified header or footer node or null if not found.
  */
 export const getHeaderFooterNodeType = (headerFooterNode: PMNode): Nullable<HeaderFooter> => {
-    const { attrs } = headerFooterNode;
-    return attrs[HEADER_FOOTER_NODE_ATTR_KEYS.type];
+  const { attrs } = headerFooterNode;
+  return attrs[HEADER_FOOTER_NODE_ATTR_KEYS.type];
 };
 
 /**
@@ -43,8 +41,8 @@ export const getHeaderFooterNodeType = (headerFooterNode: PMNode): Nullable<Head
  * @returns {Nullable<XMarginConfig>} The x margins of the specified header or footer.
  */
 export const getHeaderFooterNodeXMargins = (headerFooterNode: PMNode): Nullable<XMarginConfig> => {
-    const { attrs } = headerFooterNode;
-    return attrs[HEADER_FOOTER_NODE_ATTR_KEYS.xMargins];
+  const { attrs } = headerFooterNode;
+  return attrs[HEADER_FOOTER_NODE_ATTR_KEYS.xMargins];
 };
 
 /**
@@ -54,8 +52,8 @@ export const getHeaderFooterNodeXMargins = (headerFooterNode: PMNode): Nullable<
  * @returns {Nullable<number>} The page end offset of the specified header or footer node or null if not found.
  */
 export const getHeaderFooterNodePageEndOffset = (headerFooterNode: PMNode): Nullable<number> => {
-    const { attrs } = headerFooterNode;
-    return attrs[HEADER_FOOTER_NODE_ATTR_KEYS.pageEndOffset];
+  const { attrs } = headerFooterNode;
+  return attrs[HEADER_FOOTER_NODE_ATTR_KEYS.pageEndOffset];
 };
 
 /**
@@ -65,8 +63,8 @@ export const getHeaderFooterNodePageEndOffset = (headerFooterNode: PMNode): Null
  * @returns {Nullable<number>} The height of the specified header or footer node or null if not found.
  */
 export const getHeaderFooterNodeHeight = (headerFooterNode: PMNode): Nullable<number> => {
-    const { attrs } = headerFooterNode;
-    return attrs[HEADER_FOOTER_NODE_ATTR_KEYS.height];
+  const { attrs } = headerFooterNode;
+  return attrs[HEADER_FOOTER_NODE_ATTR_KEYS.height];
 };
 
 /**
@@ -75,13 +73,13 @@ export const getHeaderFooterNodeHeight = (headerFooterNode: PMNode): Nullable<nu
  * @returns {HeaderNodeAttributes} The attributes of the specified header.
  */
 export const getHeaderNodeAttributes = (headerFooterNode: PMNode): HeaderNodeAttributes => {
-    const { attrs } = headerFooterNode;
-    const mergedAttrs = { ...HEADER_DEFAULT_ATTRIBUTES, ...attrs };
-    if (mergedAttrs.type !== "header") {
-        console.warn("Header node attributes are not of type 'header'");
-    }
+  const { attrs } = headerFooterNode;
+  const mergedAttrs = { ...HEADER_DEFAULT_ATTRIBUTES, ...attrs };
+  if (mergedAttrs.type !== 'header') {
+    console.warn("Header node attributes are not of type 'header'");
+  }
 
-    return mergedAttrs;
+  return mergedAttrs;
 };
 
 /**
@@ -90,11 +88,11 @@ export const getHeaderNodeAttributes = (headerFooterNode: PMNode): HeaderNodeAtt
  * @returns {FooterNodeAttributes} The attributes of the specified footer.
  */
 export const getFooterNodeAttributes = (headerFooterNode: PMNode): FooterNodeAttributes => {
-    const { attrs } = headerFooterNode;
-    const mergedAttrs = { ...FOOTER_DEFAULT_ATTRIBUTES, ...attrs };
-    if (mergedAttrs.type !== "footer") {
-        console.warn("Footer node attributes are not of type 'footer'");
-    }
+  const { attrs } = headerFooterNode;
+  const mergedAttrs = { ...FOOTER_DEFAULT_ATTRIBUTES, ...attrs };
+  if (mergedAttrs.type !== 'footer') {
+    console.warn("Footer node attributes are not of type 'footer'");
+  }
 
-    return mergedAttrs;
+  return mergedAttrs;
 };

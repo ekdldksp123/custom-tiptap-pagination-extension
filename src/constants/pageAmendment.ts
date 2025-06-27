@@ -4,9 +4,9 @@
  * @description Constants for page amendment in the editor.
  */
 
-import { PageAmendmentOptions } from "../types/pageAmendment";
+import { PageAmendmentOptions } from '../types/pageAmendment';
 
 export const DEFAULT_PAGE_AMENDMENT_CONFIG: PageAmendmentOptions = {
-    enableFooter: true,
-    enableHeader: true,
+  enableFooter: true,
+  enableHeader: true,
 };

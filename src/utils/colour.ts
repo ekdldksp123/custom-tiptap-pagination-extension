@@ -13,9 +13,7 @@
  * @param paperColour - The colour string to validate.
  * @returns `true` if the colour is valid, otherwise `false`.
  */
-export const isValidColour = (paperColour: string): boolean => {
-    return isHex(paperColour) || isRGB(paperColour) || isRGBA(paperColour);
-};
+export const isValidColour = (paperColour: string): boolean => isHex(paperColour) || isRGB(paperColour) || isRGBA(paperColour);
 
 /**
  * Checks if a given string is a valid hexadecimal color code.
@@ -27,8 +25,8 @@ export const isValidColour = (paperColour: string): boolean => {
  * @returns `true` if the string is a valid hexadecimal color code, otherwise `false`.
  */
 const isHex = (colour: string): boolean => {
-    const hexRegex = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
-    return hexRegex.test(colour);
+  const hexRegex = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+  return hexRegex.test(colour);
 };
 
 /**
@@ -41,8 +39,8 @@ const isHex = (colour: string): boolean => {
  * @returns `true` if the string is in the RGB color format, otherwise `false`.
  */
 const isRGB = (colour: string): boolean => {
-    const rgbRegex = /^rgb\((\d{1,3}), (\d{1,3}), (\d{1,3})\)$/;
-    return rgbRegex.test(colour);
+  const rgbRegex = /^rgb\((\d{1,3}), (\d{1,3}), (\d{1,3})\)$/;
+  return rgbRegex.test(colour);
 };
 
 /**
@@ -55,6 +53,6 @@ const isRGB = (colour: string): boolean => {
  * @returns `true` if the colour string is in the RGBA format, otherwise `false`.
  */
 const isRGBA = (colour: string): boolean => {
-    const rgbaRegex = /^rgba\((\d{1,3}), (\d{1,3}), (\d{1,3}), (0|1|0?\.\d+)\)$/;
-    return rgbaRegex.test(colour);
+  const rgbaRegex = /^rgba\((\d{1,3}), (\d{1,3}), (\d{1,3}), (0|1|0?\.\d+)\)$/;
+  return rgbaRegex.test(colour);
 };

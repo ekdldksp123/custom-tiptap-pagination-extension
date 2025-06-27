@@ -4,10 +4,10 @@
  * @description Constants for page margins in the editor.
  */
 
-import { PaperOrientation, PaperOrientationSelect } from "../types/paper";
-import { titleCase } from "../utils/string";
+import { PaperOrientation, PaperOrientationSelect } from '../types/paper';
+import { titleCase } from '../utils/string';
 
-export const paperOrientations: PaperOrientation[] = ["portrait", "landscape"];
+export const paperOrientations: PaperOrientation[] = ['portrait', 'landscape'];
 
 /**
  * A mapped version of the paper orientations where the oreintation is the key
@@ -15,8 +15,8 @@ export const paperOrientations: PaperOrientation[] = ["portrait", "landscape"];
  * in a select input.
  */
 export const paperOrientationsSelect: PaperOrientationSelect[] = paperOrientations.map((orientation) => ({
-    orientation,
-    label: titleCase(orientation),
+  orientation,
+  label: titleCase(orientation),
 }));
 
-export const DEFAULT_PAPER_ORIENTATION: PaperOrientation = "portrait";
+export const DEFAULT_PAPER_ORIENTATION: PaperOrientation = 'portrait';

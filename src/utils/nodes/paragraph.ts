@@ -4,17 +4,21 @@
  * @description Utility functions for paragraphs.
  */
 
-import { Node as PMNode, ResolvedPos } from "@tiptap/pm/model";
-import { EditorView } from "@tiptap/pm/view";
-import { Nullable } from "../../types/record";
-import { NullableNodePos } from "../../types/node";
-import { getParentNodePosOfType, getPositionNodeType, isAtomNode, isNodeEmpty } from "./node";
-import { isPosAtEndOfDocument, isPosAtStartOfDocument } from "./document";
-import { binarySearch, findClosestIndex, inRange } from "../math";
-import { getBodyAfterPos, getBodyBeforePos, getEndOfBodyPosition } from "./body/bodyPosition";
-import { ParagraphLineInfo } from "../../types/paragraph";
-import { isAtEndOfTextNode, isAtStartOfTextNode, measureCumulativeTextWidths, measureText } from "./text";
-import { isAtHardBreak } from "./hardBreak";
+import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
+import { EditorView } from '@tiptap/pm/view';
+import { Nullable } from '../../types/record';
+import { NullableNodePos } from '../../types/node';
+import {
+  getParentNodePosOfType, getPositionNodeType, isAtomNode, isNodeEmpty,
+} from './node';
+import { isPosAtEndOfDocument, isPosAtStartOfDocument } from './document';
+import { binarySearch, findClosestIndex, inRange } from '../math';
+import { getBodyAfterPos, getBodyBeforePos, getEndOfBodyPosition } from './body/bodyPosition';
+import { ParagraphLineInfo } from '../../types/paragraph';
+import {
+  isAtEndOfTextNode, isAtStartOfTextNode, measureCumulativeTextWidths, measureText,
+} from './text';
+import { isAtHardBreak } from './hardBreak';
 
 /**
  * Check if the given node is a paragraph node.
@@ -23,12 +27,12 @@ import { isAtHardBreak } from "./hardBreak";
  * @returns {boolean} True if the node is a paragraph node, false otherwise.
  */
 export const isParagraphNode = (node: Nullable<PMNode>): boolean => {
-    if (!node) {
-        console.warn("No node provided");
-        return false;
-    }
+  if (!node) {
+    console.warn('No node provided');
+    return false;
+  }
 
-    return node.type.name === "paragraph";
+  return node.type.name === 'paragraph';
 };
 
 /**
@@ -37,9 +41,7 @@ export const isParagraphNode = (node: Nullable<PMNode>): boolean => {
  * @param $pos - The resolved position in the document.
  * @returns The type of the node at the specified position.
  */
-export const isPositionWithinParagraph = ($pos: ResolvedPos): boolean => {
-    return getPositionNodeType($pos) === "paragraph";
-};
+export const isPositionWithinParagraph = ($pos: ResolvedPos): boolean => getPositionNodeType($pos) === 'paragraph';
 
 /**
  * Get the start of the paragraph position.
@@ -49,12 +51,12 @@ export const isPositionWithinParagraph = ($pos: ResolvedPos): boolean => {
  * @returns {number} The start position of the paragraph.
  */
 export const getStartOfParagraphPosition = (doc: PMNode, pos: ResolvedPos | number): number => {
-    if (typeof pos === "number") {
-        return getStartOfParagraphPosition(doc, doc.resolve(pos));
-    }
+  if (typeof pos === 'number') {
+    return getStartOfParagraphPosition(doc, doc.resolve(pos));
+  }
 
-    const { pos: paragraphPos } = getParagraphNodeAndPosition(doc, pos);
-    return paragraphPos;
+  const { pos: paragraphPos } = getParagraphNodeAndPosition(doc, pos);
+  return paragraphPos;
 };
 
 /**
@@ -65,16 +67,16 @@ export const getStartOfParagraphPosition = (doc: PMNode, pos: ResolvedPos | numb
  * @returns {number} The end position of the paragraph.
  */
 export const getEndOfParagraphPosition = (doc: PMNode, $pos: ResolvedPos | number): number => {
-    if (typeof $pos === "number") {
-        return getEndOfParagraphPosition(doc, doc.resolve($pos));
-    }
+  if (typeof $pos === 'number') {
+    return getEndOfParagraphPosition(doc, doc.resolve($pos));
+  }
 
-    const { pos: paragraphPos, node: paragraphNode } = getParagraphNodeAndPosition(doc, $pos);
-    if (!paragraphNode) {
-        return paragraphPos;
-    }
+  const { pos: paragraphPos, node: paragraphNode } = getParagraphNodeAndPosition(doc, $pos);
+  if (!paragraphNode) {
+    return paragraphPos;
+  }
 
-    return paragraphPos + paragraphNode.content.size;
+  return paragraphPos + paragraphNode.content.size;
 };
 
 /**
@@ -85,26 +87,26 @@ export const getEndOfParagraphPosition = (doc: PMNode, $pos: ResolvedPos | numbe
  * @returns {NullableNodePos} The previous paragraph node or null if not found and position.
  */
 export const getPreviousParagraph = (doc: PMNode, pos: number): NullableNodePos => {
-    let prevParagraphPos = pos;
-    let prevParagraphNode = null;
-    while (prevParagraphNode === null && prevParagraphPos > 0) {
-        prevParagraphPos -= 1;
-        const node = doc.nodeAt(prevParagraphPos);
-        if (!node) {
-            continue;
-        }
-
-        if (isParagraphNode(node)) {
-            prevParagraphNode = node;
-            prevParagraphPos = prevParagraphPos;
-        }
+  let prevParagraphPos = pos;
+  let prevParagraphNode = null;
+  while (prevParagraphNode === null && prevParagraphPos > 0) {
+    prevParagraphPos -= 1;
+    const node = doc.nodeAt(prevParagraphPos);
+    if (!node) {
+      continue;
     }
 
-    if (!prevParagraphNode) {
-        prevParagraphPos = -1;
+    if (isParagraphNode(node)) {
+      prevParagraphNode = node;
+      prevParagraphPos = prevParagraphPos;
     }
+  }
 
-    return { pos: prevParagraphPos, node: prevParagraphNode };
+  if (!prevParagraphNode) {
+    prevParagraphPos = -1;
+  }
+
+  return { pos: prevParagraphPos, node: prevParagraphNode };
 };
 
 /**
@@ -115,27 +117,27 @@ export const getPreviousParagraph = (doc: PMNode, pos: number): NullableNodePos 
  * @returns {NullableNodePos} The next paragraph node or null if not found and position.
  */
 export const getNextParagraph = (doc: PMNode, pos: number): NullableNodePos => {
-    const documentLength = doc.content.size;
-    let nextParagraphPos = pos;
-    let nextParagraphNode = null;
-    while (nextParagraphNode === null && nextParagraphPos < documentLength) {
-        nextParagraphPos += 1;
-        const node = doc.nodeAt(nextParagraphPos);
-        if (!node) {
-            continue;
-        }
-
-        if (isParagraphNode(node)) {
-            nextParagraphNode = node;
-            nextParagraphPos = nextParagraphPos;
-        }
+  const documentLength = doc.content.size;
+  let nextParagraphPos = pos;
+  let nextParagraphNode = null;
+  while (nextParagraphNode === null && nextParagraphPos < documentLength) {
+    nextParagraphPos += 1;
+    const node = doc.nodeAt(nextParagraphPos);
+    if (!node) {
+      continue;
     }
 
-    if (!nextParagraphNode) {
-        nextParagraphPos = -1;
+    if (isParagraphNode(node)) {
+      nextParagraphNode = node;
+      nextParagraphPos = nextParagraphPos;
     }
+  }
 
-    return { pos: nextParagraphPos, node: nextParagraphNode };
+  if (!nextParagraphNode) {
+    nextParagraphPos = -1;
+  }
+
+  return { pos: nextParagraphPos, node: nextParagraphNode };
 };
 
 /**
@@ -146,17 +148,17 @@ export const getNextParagraph = (doc: PMNode, pos: number): NullableNodePos => {
  * @returns {boolean} True if the position is at the start of a paragraph node, false otherwise.
  */
 export const isAtStartOfParagraph = (doc: PMNode, $pos: ResolvedPos | number): boolean => {
-    if (typeof $pos === "number") {
-        return isAtStartOfParagraph(doc, doc.resolve($pos));
-    }
+  if (typeof $pos === 'number') {
+    return isAtStartOfParagraph(doc, doc.resolve($pos));
+  }
 
-    const { pos: paragraphPos, node: paragraphNode } = getParagraphNodeAndPosition(doc, $pos);
-    if (!paragraphNode) {
-        return false;
-    }
+  const { pos: paragraphPos, node: paragraphNode } = getParagraphNodeAndPosition(doc, $pos);
+  if (!paragraphNode) {
+    return false;
+  }
 
-    // We allow for the cursor to be at the start of the paragraph node or the start of the first text child node.
-    return inRange($pos.pos, paragraphPos, paragraphPos + 1);
+  // We allow for the cursor to be at the start of the paragraph node or the start of the first text child node.
+  return inRange($pos.pos, paragraphPos, paragraphPos + 1);
 };
 
 /**
@@ -167,16 +169,16 @@ export const isAtStartOfParagraph = (doc: PMNode, $pos: ResolvedPos | number): b
  * @returns {boolean} True if the position is at the end of a paragraph node, false otherwise.
  */
 export const isAtEndOfParagraph = (doc: PMNode, $pos: ResolvedPos | number): boolean => {
-    if (typeof $pos === "number") {
-        return isAtEndOfParagraph(doc, doc.resolve($pos));
-    }
+  if (typeof $pos === 'number') {
+    return isAtEndOfParagraph(doc, doc.resolve($pos));
+  }
 
-    const { pos: paragraphPos, node: paragraphNode } = getParagraphNodeAndPosition(doc, $pos);
-    if (!paragraphNode) {
-        return false;
-    }
+  const { pos: paragraphPos, node: paragraphNode } = getParagraphNodeAndPosition(doc, $pos);
+  if (!paragraphNode) {
+    return false;
+  }
 
-    return $pos.pos + 1 === paragraphPos + paragraphNode.nodeSize;
+  return $pos.pos + 1 === paragraphPos + paragraphNode.nodeSize;
 };
 
 /**
@@ -186,9 +188,7 @@ export const isAtEndOfParagraph = (doc: PMNode, $pos: ResolvedPos | number): boo
  * @param $pos - The resolved position in the document.
  * @returns {boolean} True if the position is at the start or end of a paragraph node, false otherwise.
  */
-export const isAtStartOrEndOfParagraph = (doc: PMNode, $pos: ResolvedPos | number): boolean => {
-    return isAtStartOfParagraph(doc, $pos) || isAtEndOfParagraph(doc, $pos);
-};
+export const isAtStartOrEndOfParagraph = (doc: PMNode, $pos: ResolvedPos | number): boolean => isAtStartOfParagraph(doc, $pos) || isAtEndOfParagraph(doc, $pos);
 
 /**
  * Determine if the previous paragraph is empty.
@@ -198,16 +198,16 @@ export const isAtStartOrEndOfParagraph = (doc: PMNode, $pos: ResolvedPos | numbe
  * @returns {boolean} True if the previous paragraph is empty or does not exist, false otherwise.
  */
 export const isPreviousParagraphEmpty = (doc: PMNode, $pos: ResolvedPos | number): boolean => {
-    if (typeof $pos === "number") {
-        return isPreviousParagraphEmpty(doc, doc.resolve($pos));
-    }
+  if (typeof $pos === 'number') {
+    return isPreviousParagraphEmpty(doc, doc.resolve($pos));
+  }
 
-    const { node: prevParagraphNode } = getPreviousParagraph(doc, $pos.pos);
-    if (!prevParagraphNode) {
-        return false;
-    }
+  const { node: prevParagraphNode } = getPreviousParagraph(doc, $pos.pos);
+  if (!prevParagraphNode) {
+    return false;
+  }
 
-    return isNodeEmpty(prevParagraphNode);
+  return isNodeEmpty(prevParagraphNode);
 };
 
 /**
@@ -218,16 +218,16 @@ export const isPreviousParagraphEmpty = (doc: PMNode, $pos: ResolvedPos | number
  * @returns {boolean} True if the next paragraph is empty or does not exist, false otherwise.
  */
 export const isNextParagraphEmpty = (doc: PMNode, $pos: ResolvedPos | number): boolean => {
-    if (typeof $pos === "number") {
-        return isNextParagraphEmpty(doc, doc.resolve($pos));
-    }
+  if (typeof $pos === 'number') {
+    return isNextParagraphEmpty(doc, doc.resolve($pos));
+  }
 
-    const { node: nextParagraphNode } = getNextParagraph(doc, $pos.pos);
-    if (!nextParagraphNode) {
-        return false;
-    }
+  const { node: nextParagraphNode } = getNextParagraph(doc, $pos.pos);
+  if (!nextParagraphNode) {
+    return false;
+  }
 
-    return isNodeEmpty(nextParagraphNode);
+  return isNodeEmpty(nextParagraphNode);
 };
 
 /**
@@ -237,9 +237,7 @@ export const isNextParagraphEmpty = (doc: PMNode, $pos: ResolvedPos | number): b
  * @param pos - The resolved position in the document or the absolute position of the node.
  * @returns {number} The position of the paragraph node.
  */
-export const getThisParagraphNodePosition = (doc: PMNode, pos: ResolvedPos | number): number => {
-    return getParentNodePosOfType(doc, pos, "paragraph").pos;
-};
+export const getThisParagraphNodePosition = (doc: PMNode, pos: ResolvedPos | number): number => getParentNodePosOfType(doc, pos, 'paragraph').pos;
 
 /**
  * Get the paragraph node position and the paragraph node itself.
@@ -249,24 +247,24 @@ export const getThisParagraphNodePosition = (doc: PMNode, pos: ResolvedPos | num
  * @returns {NullableNodePos} The position and the node or null if not found of the paragraph.
  */
 export const getParagraphNodeAndPosition = (doc: PMNode, pos: ResolvedPos | number): NullableNodePos => {
-    if (typeof pos === "number") {
-        return getParagraphNodeAndPosition(doc, doc.resolve(pos));
-    }
+  if (typeof pos === 'number') {
+    return getParagraphNodeAndPosition(doc, doc.resolve(pos));
+  }
 
-    if (isPosAtStartOfDocument(doc, pos, false)) {
-        return getNextParagraph(doc, pos.pos);
-    } else if (isPosAtEndOfDocument(doc, pos)) {
-        return getPreviousParagraph(doc, pos.pos);
-    }
+  if (isPosAtStartOfDocument(doc, pos, false)) {
+    return getNextParagraph(doc, pos.pos);
+  } if (isPosAtEndOfDocument(doc, pos)) {
+    return getPreviousParagraph(doc, pos.pos);
+  }
 
-    const paragraphPos = getThisParagraphNodePosition(doc, pos);
-    const paragraphNode = doc.nodeAt(paragraphPos);
-    if (!isParagraphNode(paragraphNode)) {
-        console.warn("No paragraph node found");
-        return { pos: -1, node: paragraphNode };
-    }
+  const paragraphPos = getThisParagraphNodePosition(doc, pos);
+  const paragraphNode = doc.nodeAt(paragraphPos);
+  if (!isParagraphNode(paragraphNode)) {
+    console.warn('No paragraph node found');
+    return { pos: -1, node: paragraphNode };
+  }
 
-    return { pos: paragraphPos, node: paragraphNode };
+  return { pos: paragraphPos, node: paragraphNode };
 };
 
 /**
@@ -276,13 +274,13 @@ export const getParagraphNodeAndPosition = (doc: PMNode, pos: ResolvedPos | numb
  * @returns {NullableNodePos} The previous page body's last paragraph and position, if any.
  */
 export const getLastParagraphInPreviousPageBodyBeforePos = (doc: PMNode, pos: ResolvedPos | number): NullableNodePos => {
-    const previousPageBody = getBodyBeforePos(doc, pos);
-    if (!previousPageBody.node) {
-        return previousPageBody;
-    }
+  const previousPageBody = getBodyBeforePos(doc, pos);
+  if (!previousPageBody.node) {
+    return previousPageBody;
+  }
 
-    const endOfPrevPgBodyPos = getEndOfBodyPosition(doc, previousPageBody.pos);
-    return getPreviousParagraph(doc, endOfPrevPgBodyPos);
+  const endOfPrevPgBodyPos = getEndOfBodyPosition(doc, previousPageBody.pos);
+  return getPreviousParagraph(doc, endOfPrevPgBodyPos);
 };
 
 /**
@@ -292,12 +290,12 @@ export const getLastParagraphInPreviousPageBodyBeforePos = (doc: PMNode, pos: Re
  * @returns {NullableNodePos} The next page body's first paragraph and position, if any.
  */
 export const getFirstParagraphInNextPageBodyAfterPos = (doc: PMNode, pos: ResolvedPos | number): NullableNodePos => {
-    const nextPageBody = getBodyAfterPos(doc, pos);
-    if (!nextPageBody.node) {
-        return nextPageBody;
-    }
+  const nextPageBody = getBodyAfterPos(doc, pos);
+  if (!nextPageBody.node) {
+    return nextPageBody;
+  }
 
-    return getNextParagraph(doc, nextPageBody.pos);
+  return getNextParagraph(doc, nextPageBody.pos);
 };
 
 /**
@@ -308,9 +306,9 @@ export const getFirstParagraphInNextPageBodyAfterPos = (doc: PMNode, pos: Resolv
  * @returns {Node} The paragraph DOM node.
  */
 const getParagraphDOMNode = (view: EditorView, paragraphPos: number): Nullable<HTMLElement> => {
-    // DOM nodes are offsetted by 1 for some reason.
-    const paragraphTextPos = paragraphPos + 1;
-    return (view.domAtPos(paragraphTextPos).node as HTMLElement) ?? null;
+  // DOM nodes are offsetted by 1 for some reason.
+  const paragraphTextPos = paragraphPos + 1;
+  return (view.domAtPos(paragraphTextPos).node as HTMLElement) ?? null;
 };
 
 /**
@@ -320,18 +318,18 @@ const getParagraphDOMNode = (view: EditorView, paragraphPos: number): Nullable<H
  * @returns {number[]} An array of character widths.
  */
 const measureTextWidths = (pDOMNode: HTMLElement): number[] => {
-    const charWidths: number[] = [];
+  const charWidths: number[] = [];
 
-    const textContent = pDOMNode.textContent || "";
-    const computedStyles = getComputedStyle(pDOMNode);
+  const textContent = pDOMNode.textContent || '';
+  const computedStyles = getComputedStyle(pDOMNode);
 
-    for (let i = 0; i < textContent.length; i++) {
-        const char = textContent[i];
-        const { width } = measureText(char, computedStyles);
-        charWidths.push(width);
-    }
+  for (let i = 0; i < textContent.length; i++) {
+    const char = textContent[i];
+    const { width } = measureText(char, computedStyles);
+    charWidths.push(width);
+  }
 
-    return charWidths;
+  return charWidths;
 };
 
 /**
@@ -344,15 +342,15 @@ const measureTextWidths = (pDOMNode: HTMLElement): number[] => {
  * @returns {number} The width of the text up to the offset.
  */
 export const getTextWidthUpToOffsetInLine = (
-    pDOMNode: HTMLElement,
-    offset: number,
-    lineNumber: number,
-    lineBreakOffsets: number[]
+  pDOMNode: HTMLElement,
+  offset: number,
+  lineNumber: number,
+  lineBreakOffsets: number[],
 ): number => {
-    const textUpToOffset = pDOMNode.textContent?.slice(lineBreakOffsets[lineNumber], offset) || "";
-    const computedStyles = getComputedStyle(pDOMNode);
-    const { width } = measureText(textUpToOffset, computedStyles);
-    return width;
+  const textUpToOffset = pDOMNode.textContent?.slice(lineBreakOffsets[lineNumber], offset) || '';
+  const computedStyles = getComputedStyle(pDOMNode);
+  const { width } = measureText(textUpToOffset, computedStyles);
+  return width;
 };
 
 /**
@@ -364,33 +362,33 @@ export const getTextWidthUpToOffsetInLine = (
  * @returns {number} The offset within the line.
  */
 const getOffsetInLine = (offset: number, lineNumber: number, lineBreakOffsets: number[]): number => {
-    if (lineNumber === 0) {
-        return offset;
-    }
+  if (lineNumber === 0) {
+    return offset;
+  }
 
-    return offset - lineBreakOffsets[lineNumber];
+  return offset - lineBreakOffsets[lineNumber];
 };
 
 export const getOffsetForDistanceInLine = (
-    view: EditorView,
-    pos: ResolvedPos | number,
-    lineNumber: number,
-    targetDistance: number
+  view: EditorView,
+  pos: ResolvedPos | number,
+  lineNumber: number,
+  targetDistance: number,
 ): number => {
-    const pDOMNode = getPDOMNodeFromPos(view, pos);
-    if (!pDOMNode) return 0;
+  const pDOMNode = getPDOMNodeFromPos(view, pos);
+  if (!pDOMNode) return 0;
 
-    const lineBreakOffsets = getParagraphLineBreakOffsets(view, pDOMNode);
-    const thisLineOffset = lineBreakOffsets[lineNumber];
-    const nextLineOffset = lineBreakOffsets[lineNumber + 1];
-    const textContent = pDOMNode.textContent?.slice(thisLineOffset, nextLineOffset) || "";
+  const lineBreakOffsets = getParagraphLineBreakOffsets(view, pDOMNode);
+  const thisLineOffset = lineBreakOffsets[lineNumber];
+  const nextLineOffset = lineBreakOffsets[lineNumber + 1];
+  const textContent = pDOMNode.textContent?.slice(thisLineOffset, nextLineOffset) || '';
 
-    const computedStyles = getComputedStyle(pDOMNode);
-    const charWidths = measureCumulativeTextWidths(textContent, computedStyles);
+  const computedStyles = getComputedStyle(pDOMNode);
+  const charWidths = measureCumulativeTextWidths(textContent, computedStyles);
 
-    const closestIndex = findClosestIndex(charWidths, targetDistance);
+  const closestIndex = findClosestIndex(charWidths, targetDistance);
 
-    return thisLineOffset + closestIndex + 1;
+  return thisLineOffset + closestIndex + 1;
 };
 
 /**
@@ -400,53 +398,51 @@ export const getOffsetForDistanceInLine = (
  * @returns {number[]} An array of line widths.
  */
 export const measureParagraphLineWidths = (pDOMNode: HTMLElement): number[] => {
-    const range = document.createRange();
-    range.selectNodeContents(pDOMNode);
-    const rects = range.getClientRects();
+  const range = document.createRange();
+  range.selectNodeContents(pDOMNode);
+  const rects = range.getClientRects();
 
-    const lines: number[] = [];
-    let currentLineWidths: number[] = [];
-    let cumulativeLineLeft: number = rects[0]?.left || 0;
-    let cumulativeLineTop: number = rects[0]?.top || 0;
-    let prevLineRight: number = 0;
+  const lines: number[] = [];
+  let currentLineWidths: number[] = [];
+  let cumulativeLineLeft: number = rects[0]?.left || 0;
+  let cumulativeLineTop: number = rects[0]?.top || 0;
+  let prevLineRight = 0;
 
-    const addNewLine = (width?: number) => {
-        lines.push(currentLineWidths.reduce((acc, width) => acc + width, 0));
-        if (width) {
-            currentLineWidths = [width];
-        }
-    };
+  const addNewLine = (width?: number) => {
+    lines.push(currentLineWidths.reduce((acc, width) => acc + width, 0));
+    if (width) {
+      currentLineWidths = [width];
+    }
+  };
 
-    Array.from(rects).forEach((rect, index) => {
-        if (index === 0) {
-            // First line
-            currentLineWidths.push(rect.width);
-        } else {
-            if (rect.left === prevLineRight) {
-                // Next element in line
-                currentLineWidths.push(rect.width);
-            } else if (rect.left === cumulativeLineLeft && rect.top > cumulativeLineTop) {
-                // New Line
-                addNewLine(rect.width);
-            } else if (rect.left >= cumulativeLineLeft) {
-                // Skip
-            } else {
-                // New Line
-                addNewLine(rect.width);
-            }
-        }
-
-        cumulativeLineLeft = rect.left;
-        cumulativeLineTop = rect.top;
-        prevLineRight = rect.right;
-    });
-
-    if (currentLineWidths.length > 0) {
-        // Add the last line
-        addNewLine();
+  Array.from(rects).forEach((rect, index) => {
+    if (index === 0) {
+      // First line
+      currentLineWidths.push(rect.width);
+    } else if (rect.left === prevLineRight) {
+      // Next element in line
+      currentLineWidths.push(rect.width);
+    } else if (rect.left === cumulativeLineLeft && rect.top > cumulativeLineTop) {
+      // New Line
+      addNewLine(rect.width);
+    } else if (rect.left >= cumulativeLineLeft) {
+      // Skip
+    } else {
+      // New Line
+      addNewLine(rect.width);
     }
 
-    return lines;
+    cumulativeLineLeft = rect.left;
+    cumulativeLineTop = rect.top;
+    prevLineRight = rect.right;
+  });
+
+  if (currentLineWidths.length > 0) {
+    // Add the last line
+    addNewLine();
+  }
+
+  return lines;
 };
 
 /**
@@ -456,47 +452,47 @@ export const measureParagraphLineWidths = (pDOMNode: HTMLElement): number[] => {
  * @returns {number[]} An array of offsets where line breaks occur.
  */
 const getParagraphLineBreakOffsets = (view: EditorView, pDOMNode: HTMLElement): number[] => {
-    const charWidths = measureTextWidths(pDOMNode);
-    const lineWidths = measureParagraphLineWidths(pDOMNode);
+  const charWidths = measureTextWidths(pDOMNode);
+  const lineWidths = measureParagraphLineWidths(pDOMNode);
 
-    let offsets: number[] = [0];
-    let cumulativeWidth = 0;
-    let rectIndex = 0;
-    let charIndex = 0;
+  const offsets: number[] = [0];
+  let cumulativeWidth = 0;
+  let rectIndex = 0;
+  let charIndex = 0;
 
-    const sumTextNodes = (node: HTMLElement): void => {
-        const isBr = node.nodeType === Node.ELEMENT_NODE && node.tagName === "BR";
-        if (isBr && offsets[offsets.length - 1] !== charIndex) {
-            offsets.push(charIndex);
-            rectIndex++;
-            cumulativeWidth = 0;
-        } else if (isAtomNode(view, node)) {
-            // Atom nodes are treated as a single character
-            charIndex += 1;
-        } else if (node.nodeType === Node.TEXT_NODE) {
-            const nodeTextContent = node.textContent || "";
-            for (let i = 0; i < nodeTextContent.length; i++) {
-                charIndex += 1;
-                cumulativeWidth += charWidths[charIndex] || 0;
+  const sumTextNodes = (node: HTMLElement): void => {
+    const isBr = node.nodeType === Node.ELEMENT_NODE && node.tagName === 'BR';
+    if (isBr && offsets[offsets.length - 1] !== charIndex) {
+      offsets.push(charIndex);
+      rectIndex++;
+      cumulativeWidth = 0;
+    } else if (isAtomNode(view, node)) {
+      // Atom nodes are treated as a single character
+      charIndex += 1;
+    } else if (node.nodeType === Node.TEXT_NODE) {
+      const nodeTextContent = node.textContent || '';
+      for (let i = 0; i < nodeTextContent.length; i++) {
+        charIndex += 1;
+        cumulativeWidth += charWidths[charIndex] || 0;
 
-                if (cumulativeWidth > lineWidths[rectIndex]) {
-                    offsets.push(charIndex);
-                    rectIndex++;
-                    cumulativeWidth = 0;
-                }
-            }
-        } else {
-            // Recursively call for nested elements
-            const nestedChildren = (node as HTMLElement).childNodes;
-            Array.from(nestedChildren).forEach((childNode) => {
-                sumTextNodes(childNode as HTMLElement);
-            });
+        if (cumulativeWidth > lineWidths[rectIndex]) {
+          offsets.push(charIndex);
+          rectIndex++;
+          cumulativeWidth = 0;
         }
-    };
+      }
+    } else {
+      // Recursively call for nested elements
+      const nestedChildren = (node as HTMLElement).childNodes;
+      Array.from(nestedChildren).forEach((childNode) => {
+        sumTextNodes(childNode as HTMLElement);
+      });
+    }
+  };
 
-    sumTextNodes(pDOMNode);
+  sumTextNodes(pDOMNode);
 
-    return offsets;
+  return offsets;
 };
 
 /**
@@ -507,17 +503,17 @@ const getParagraphLineBreakOffsets = (view: EditorView, pDOMNode: HTMLElement): 
  * @returns {number} The line number of the position (0-indexed).
  */
 const getLineNumberForPosition = (lineBreakOffsets: number[], offset: number): number => {
-    const compareOffsets = (a: number, b: number): number => a - b;
-    return binarySearch(lineBreakOffsets, offset, compareOffsets);
+  const compareOffsets = (a: number, b: number): number => a - b;
+  return binarySearch(lineBreakOffsets, offset, compareOffsets);
 };
 
 const getPDOMNodeFromPos = (view: EditorView, pos: ResolvedPos | number): Nullable<HTMLElement> => {
-    if (typeof pos !== "number") {
-        pos = pos.pos;
-    }
+  if (typeof pos !== 'number') {
+    pos = pos.pos;
+  }
 
-    const paragraphPos = getThisParagraphNodePosition(view.state.doc, pos);
-    return getParagraphDOMNode(view, paragraphPos);
+  const paragraphPos = getThisParagraphNodePosition(view.state.doc, pos);
+  return getParagraphDOMNode(view, paragraphPos);
 };
 
 /**
@@ -528,26 +524,26 @@ const getPDOMNodeFromPos = (view: EditorView, pos: ResolvedPos | number): Nullab
  * @returns {number} - The total length of text content inside the element.
  */
 const getTextLengthFromElement = (view: EditorView, elementNode: HTMLElement, end?: number): number => {
-    let totalLength = 0;
+  let totalLength = 0;
 
-    // Traverse all child nodes and sum the lengths of text nodes
-    Array.from(elementNode.childNodes)
-        .slice(0, end)
-        .forEach((childNode) => {
-            if (childNode.nodeType === Node.TEXT_NODE) {
-                totalLength += (childNode as Text).length;
-            } else if (childNode.nodeType === Node.ELEMENT_NODE) {
-                if (isAtomNode(view, childNode)) {
-                    // Atom nodes are treated as a single character
-                    totalLength += 1;
-                } else {
-                    // Recursively call for nested elements
-                    totalLength += getTextLengthFromElement(view, childNode as HTMLElement);
-                }
-            }
-        });
+  // Traverse all child nodes and sum the lengths of text nodes
+  Array.from(elementNode.childNodes)
+    .slice(0, end)
+    .forEach((childNode) => {
+      if (childNode.nodeType === Node.TEXT_NODE) {
+        totalLength += (childNode as Text).length;
+      } else if (childNode.nodeType === Node.ELEMENT_NODE) {
+        if (isAtomNode(view, childNode)) {
+          // Atom nodes are treated as a single character
+          totalLength += 1;
+        } else {
+          // Recursively call for nested elements
+          totalLength += getTextLengthFromElement(view, childNode as HTMLElement);
+        }
+      }
+    });
 
-    return totalLength;
+  return totalLength;
 };
 
 /**
@@ -558,14 +554,13 @@ const getTextLengthFromElement = (view: EditorView, elementNode: HTMLElement, en
  * @returns {number} The paragraph end offset.
  */
 const calculateParagraphEndOffset = (view: EditorView, pos: ResolvedPos | number): number => {
-    const { doc } = view.state;
-    if (isAtStartOfParagraph(doc, pos) || isAtStartOfTextNode(doc, pos)) {
-        return 1;
-    } else if (isAtEndOfParagraph(doc, pos) || isAtEndOfTextNode(doc, pos) || isAtHardBreak(doc, pos)) {
-        return -1;
-    } else {
-        return 0;
-    }
+  const { doc } = view.state;
+  if (isAtStartOfParagraph(doc, pos) || isAtStartOfTextNode(doc, pos)) {
+    return 1;
+  } if (isAtEndOfParagraph(doc, pos) || isAtEndOfTextNode(doc, pos) || isAtHardBreak(doc, pos)) {
+    return -1;
+  }
+  return 0;
 };
 /**
  * Given a paragraph position and position within said paragraph, return the number of
@@ -577,37 +572,39 @@ const calculateParagraphEndOffset = (view: EditorView, pos: ResolvedPos | number
  * line number of the position (0-indexed).
  */
 export const getParagraphLineInfo = (view: EditorView, pos: ResolvedPos | number): ParagraphLineInfo => {
-    if (typeof pos !== "number") {
-        pos = pos.pos;
-    }
+  if (typeof pos !== 'number') {
+    pos = pos.pos;
+  }
 
-    const returnDefaultLineInfo = (): ParagraphLineInfo => ({
-        lineCount: 0,
-        lineBreakOffsets: [0],
-        lineNumber: 0,
-        offsetInLine: 0,
-        offsetDistance: 0,
-    });
+  const returnDefaultLineInfo = (): ParagraphLineInfo => ({
+    lineCount: 0,
+    lineBreakOffsets: [0],
+    lineNumber: 0,
+    offsetInLine: 0,
+    offsetDistance: 0,
+  });
 
-    const pDOMNode = getPDOMNodeFromPos(view, pos);
-    if (!pDOMNode) return returnDefaultLineInfo();
+  const pDOMNode = getPDOMNodeFromPos(view, pos);
+  if (!pDOMNode) return returnDefaultLineInfo();
 
-    const lineBreakOffsets = getParagraphLineBreakOffsets(view, pDOMNode);
-    const lineCount = lineBreakOffsets.length;
+  const lineBreakOffsets = getParagraphLineBreakOffsets(view, pDOMNode);
+  const lineCount = lineBreakOffsets.length;
 
-    const paragraphEndOffset = calculateParagraphEndOffset(view, pos);
-    let { offset } = view.domAtPos(pos + paragraphEndOffset);
-    const { node: paragraphNode, offset: paragraphOffset } = view.domAtPos(pos - offset + paragraphEndOffset);
+  const paragraphEndOffset = calculateParagraphEndOffset(view, pos);
+  let { offset } = view.domAtPos(pos + paragraphEndOffset);
+  const { node: paragraphNode, offset: paragraphOffset } = view.domAtPos(pos - offset + paragraphEndOffset);
 
-    const previousOffset = getTextLengthFromElement(view, paragraphNode as HTMLElement, paragraphOffset);
-    offset += previousOffset;
-    const lineNumber = getLineNumberForPosition(lineBreakOffsets, offset);
-    offset -= paragraphEndOffset;
+  const previousOffset = getTextLengthFromElement(view, paragraphNode as HTMLElement, paragraphOffset);
+  offset += previousOffset;
+  const lineNumber = getLineNumberForPosition(lineBreakOffsets, offset);
+  offset -= paragraphEndOffset;
 
-    const offsetInLine = getOffsetInLine(offset, lineNumber, lineBreakOffsets);
-    const offsetDistance = getTextWidthUpToOffsetInLine(pDOMNode, offset, lineNumber, lineBreakOffsets);
+  const offsetInLine = getOffsetInLine(offset, lineNumber, lineBreakOffsets);
+  const offsetDistance = getTextWidthUpToOffsetInLine(pDOMNode, offset, lineNumber, lineBreakOffsets);
 
-    return { lineCount, lineBreakOffsets, lineNumber, offsetInLine, offsetDistance };
+  return {
+    lineCount, lineBreakOffsets, lineNumber, offsetInLine, offsetDistance,
+  };
 };
 
 /**
@@ -618,12 +615,12 @@ export const getParagraphLineInfo = (view: EditorView, pos: ResolvedPos | number
  * @returns {boolean} True if the position is at the first line of the paragraph, false otherwise.
  */
 export const isPosAtFirstLineOfParagraph = (
-    view: EditorView,
-    $pos: ResolvedPos | number
+  view: EditorView,
+  $pos: ResolvedPos | number,
 ): { isAtFirstLine: boolean } & ParagraphLineInfo => {
-    const { lineNumber, ...otherLineInfo } = getParagraphLineInfo(view, $pos);
-    const isAtFirstLine = lineNumber === 0;
-    return { isAtFirstLine, lineNumber, ...otherLineInfo };
+  const { lineNumber, ...otherLineInfo } = getParagraphLineInfo(view, $pos);
+  const isAtFirstLine = lineNumber === 0;
+  return { isAtFirstLine, lineNumber, ...otherLineInfo };
 };
 
 /**
@@ -634,7 +631,9 @@ export const isPosAtFirstLineOfParagraph = (
  * @returns {boolean} True if the position is at the last line of the paragraph, false otherwise.
  */
 export const isPosAtLastLineOfParagraph = (view: EditorView, $pos: ResolvedPos | number): { isAtLastLine: boolean } & ParagraphLineInfo => {
-    const { lineCount, lineNumber, ...otherLineInfo } = getParagraphLineInfo(view, $pos);
-    const isAtLastLine = lineNumber + 1 === lineCount;
-    return { isAtLastLine, lineCount, lineNumber, ...otherLineInfo };
+  const { lineCount, lineNumber, ...otherLineInfo } = getParagraphLineInfo(view, $pos);
+  const isAtLastLine = lineNumber + 1 === lineCount;
+  return {
+    isAtLastLine, lineCount, lineNumber, ...otherLineInfo,
+  };
 };
