@@ -49,6 +49,7 @@ export const calculateBodyDimensions = (editor: Editor, pageNode: PMNode, bodyNo
   const { width: pageWidth, height: pageHeight } = getPaperDimensionsFromPageNode(pageNode);
   const { defaultMarginConfig } = getPaginationExtensionOptions(editor);
   const bodyMargins = getBodyNodeMargins(bodyNode);
+  console.log('bodyMargins:', bodyMargins);
   const {
     bottom, left, right, top,
   } = bodyMargins ?? defaultMarginConfig;

@@ -63,18 +63,29 @@ export const getPageNodePosByPageNum = (doc: PMNode, pageNum: number): Nullable<
  */
 export const getPageNumber = (doc: PMNode, $pos: ResolvedPos | number, zeroIndexed: boolean = true): number => {
     if (typeof $pos === "number") {
-        return getPageNumber(doc, doc.resolve($pos));
+        return getPageNumber(doc, doc.resolve($pos), zeroIndexed);
     }
 
-    const { pos: pagePos } = getPageNodeAndPosition(doc, $pos);
-    if (pagePos < 0) {
-        console.log("Unable to find page node");
-        return -1;
-    }
+    try {
+        const { pos: pagePos } = getPageNodeAndPosition(doc, $pos);
+        if (pagePos < 0) {
+            console.log("Unable to find page node, returning 0 as fallback");
+            return 0; // 기본값으로 첫 번째 페이지 반환
+        }
 
-    const pageNodes = collectPageNodes(doc);
-    const pageNode = pageNodes.findIndex((node) => node.pos === pagePos);
-    return pageNode + (zeroIndexed ? 0 : 1);
+        const pageNodes = collectPageNodes(doc);
+        const pageNodeIndex = pageNodes.findIndex((node) => node.pos === pagePos);
+        
+        if (pageNodeIndex === -1) {
+            console.log("Page node not found in collected nodes, returning 0 as fallback");
+            return 0;
+        }
+        
+        return pageNodeIndex + (zeroIndexed ? 0 : 1);
+    } catch (error) {
+        console.warn("Error getting page number:", error);
+        return 0; // 에러 발생 시 첫 번째 페이지 반환
+    }
 };
 
 /**
