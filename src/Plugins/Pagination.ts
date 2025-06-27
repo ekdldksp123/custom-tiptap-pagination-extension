@@ -1,97 +1,153 @@
+/* eslint-disable no-plusplus */
+/* eslint-disable import/no-extraneous-dependencies */
 /**
  * @file /src/Plugins/Pagination.ts
  * @name Pagination
  * @description Custom plugin for paginating the editor content.
  */
 
-import { Editor } from "@tiptap/core";
-import { Plugin, PluginKey, EditorState } from "@tiptap/pm/state";
-import { EditorView } from "@tiptap/pm/view";
-import { buildPageView } from "../utils/buildPageView";
-import { isNodeEmpty } from "../utils/nodes/node";
-import { doesDocHavePageNodes } from "../utils/nodes/page/page";
-import { PaginationOptions } from "../PaginationExtension";
+import { Editor } from '@tiptap/core';
+import { Plugin, PluginKey, EditorState } from '@tiptap/pm/state';
+import { EditorView } from '@tiptap/pm/view';
+// eslint-disable-next-line import/no-cycle
+import { Node } from '@tiptap/pm/model';
+// eslint-disable-next-line import/no-cycle
+import { buildPageView } from '../utils/buildPageView';
+import { isNodeEmpty } from '../utils/nodes/node';
+import { doesDocHavePageNodes } from '../utils/nodes/page/page';
+import { PaginationOptions } from '../PaginationExtension';
 
-type PaginationPluginProps = {
-    editor: Editor;
-    options: PaginationOptions;
-};
+interface PaginationPluginProps {
+  editor: Editor;
+  options: PaginationOptions;
+}
 
 /**
  * 문서 내용이 페이지네이션을 트리거할만큼 충분한지 확인합니다.
  * @param doc - 문서 노드
  * @returns {boolean} - 페이지네이션을 실행할지 여부
  */
-const shouldTriggerPagination = (doc: any): boolean => {
-    // 기본 페이지 구조가 있는지 확인
-    if (!doc || doc.childCount === 0) {
-        return false;
-    }
+const shouldTriggerPagination = (doc: Node): boolean => {
+  // 기본 페이지 구조가 있는지 확인
+  if (!doc || doc.childCount === 0) {
+    return false;
+  }
 
-    // 문서의 텍스트 내용 길이 확인
-    const textContent = doc.textContent || '';
-    const MIN_CONTENT_LENGTH = 50; // 최소 50자 이상일 때 페이지네이션 시작
-    
-    // 텍스트 길이가 충분하지 않으면 페이지네이션하지 않음
-    if (textContent.length < MIN_CONTENT_LENGTH) {
-        return false;
-    }
+  // 문서의 텍스트 내용 길이 확인
+  const textContent = doc.textContent || '';
+  const MIN_CONTENT_LENGTH = 50; // 최소 50자 이상일 때 페이지네이션 시작
 
-    // 내용 노드 수 확인 (너무 적으면 페이지네이션할 필요 없음)
-    let contentNodeCount = 0;
-    doc.descendants((node: any) => {
-        if (node.isTextblock || node.isInline) {
-            contentNodeCount++;
+  // 텍스트 길이가 충분하지 않으면 페이지네이션하지 않음
+  if (textContent.length < MIN_CONTENT_LENGTH) {
+    return false;
+  }
+
+  // 내용 노드 수 확인 (너무 적으면 페이지네이션할 필요 없음)
+  let contentNodeCount = 0;
+  doc.descendants((node) => {
+    if (node.isTextblock || node.isInline) {
+      contentNodeCount++;
+    }
+  });
+
+  const MIN_NODE_COUNT = 3; // 최소 3개의 콘텐츠 노드
+  return contentNodeCount >= MIN_NODE_COUNT;
+};
+
+const PaginationPlugin = ({ editor, options }: PaginationPluginProps) => new Plugin({
+  key: new PluginKey('pagination'),
+  view() {
+    let isPaginating = false;
+    let paginationTimeout: NodeJS.Timeout | null = null;
+
+    return {
+      update(view: EditorView, prevState: EditorState) {
+        if (isPaginating) return;
+
+        const { state } = view;
+        const { doc, schema } = state;
+        const pageType = schema.nodes.page;
+
+        if (!pageType) return;
+
+        const docChanged = !doc.eq(prevState.doc);
+        const initialLoad = isNodeEmpty(prevState.doc) && !isNodeEmpty(doc);
+        const hasPageNodes = doesDocHavePageNodes(state);
+
+        if (!docChanged && hasPageNodes && !initialLoad) return;
+
+        // 새로운 조건: 문서 내용이 충분한지 확인
+        if (!shouldTriggerPagination(doc)) {
+        //   console.log('페이지네이션 스킵: 문서 내용이 충분하지 않음');
+          return;
         }
-    });
 
-    const MIN_NODE_COUNT = 3; // 최소 3개의 콘텐츠 노드
-    return contentNodeCount >= MIN_NODE_COUNT;
-};
+        // Determine change type based on document comparison
+        const isUserInput = docChanged && !initialLoad && hasPageNodes;
 
-const PaginationPlugin = ({ editor, options }: PaginationPluginProps) => {
-    return new Plugin({
-        key: new PluginKey("pagination"),
-        view() {
-            let isPaginating = false;
+        // Calculate document size change to detect large pastes
+        const prevDocSize = prevState.doc.content.size;
+        const currentDocSize = doc.content.size;
+        const sizeChange = Math.abs(currentDocSize - prevDocSize);
 
-            return {
-                update(view: EditorView, prevState: EditorState) {
-                    if (isPaginating) return;
+        // Detect large content changes (like paste operations)
+        const isLargeChange = sizeChange > 100; // More than 100 characters changed
+        const isPossiblePaste = isLargeChange && sizeChange > prevDocSize * 0.2; // 20% size increase
 
-                    const { state } = view;
-                    const { doc, schema } = state;
-                    const pageType = schema.nodes.page;
+        let changeType = '🔵 [초기 로딩]';
+        if (isUserInput) {
+          if (isPossiblePaste) {
+            changeType = '🟡 [붙여넣기]';
+          } else {
+            changeType = '🔴 [실시간 입력]';
+          }
+        }
 
-                    if (!pageType) return;
+        console.log(`${changeType} Pagination 플러그인에서 감지 - docChanged: ${docChanged}, initialLoad: ${initialLoad}, hasPageNodes: ${hasPageNodes}, sizeChange: ${sizeChange}`);
 
-                    const docChanged = !doc.eq(prevState.doc);
-                    const initialLoad = isNodeEmpty(prevState.doc) && !isNodeEmpty(doc);
-                    const hasPageNodes = doesDocHavePageNodes(state);
+        // Clear any existing timeout
+        if (paginationTimeout) {
+          clearTimeout(paginationTimeout);
+        }
 
-                    if (!docChanged && hasPageNodes && !initialLoad) return;
+        const executePagination = () => {
+          isPaginating = true;
+          try {
+            // Pass change type to buildPageView
+            buildPageView(editor, view, options, changeType);
+          } catch (error) {
+            console.error('페이지네이션 중 에러 발생:', error);
+          } finally {
+            // Reset paginating flag regardless of success or failure because we do not want to get
+            // stuck out of this loop.
+            isPaginating = false;
+          }
+        };
 
-                    // 새로운 조건: 문서 내용이 충분한지 확인
-                    if (!shouldTriggerPagination(doc)) {
-                        console.log("페이지네이션 스킵: 문서 내용이 충분하지 않음");
-                        return;
-                    }
+        if (isUserInput) {
+          // Adjust delay based on change size
+          let delay = 10; // Default delay for small changes
 
-                    isPaginating = true;
+          if (isPossiblePaste) {
+            // Longer delay for paste operations to ensure DOM is fully updated
+            delay = 50; // 50ms for paste operations
+          } else if (isLargeChange) {
+            // Medium delay for other large changes
+            delay = 25; // 25ms for large changes
+          }
 
-                    try {
-                        buildPageView(editor, view, options);
-                    } catch (error) {
-                        console.error("페이지네이션 중 에러 발생:", error);
-                    } finally {
-                        // Reset paginating flag regardless of success or failure because we do not want to get
-                        // stuck out of this loop.
-                        isPaginating = false;
-                    }
-                },
-            };
-        },
-    });
-};
+          // For user input, add delay to ensure DOM is updated
+          paginationTimeout = setTimeout(() => {
+            executePagination();
+            paginationTimeout = null;
+          }, delay);
+        } else {
+          // For initial load, execute immediately
+          executePagination();
+        }
+      },
+    };
+  },
+});
 
 export default PaginationPlugin;

@@ -59,15 +59,15 @@ export const BodyNode = Node.create({
       const { width, height } = calculateBodyDimensions(editor, pageNode, node);
       const calculatedMargins = calculateBodyMargins(node);
 
-      console.log('Body dimensions (px):', { width, height });
-      console.log('Body calculated margins:', calculatedMargins);
+      // console.log('Body dimensions (px):', { width, height });
+      // console.log('Body calculated margins:', calculatedMargins);
 
       // dom.style.height = mm(height);
       // dom.style.width = mm(width);
       dom.style.height = px(height);
       dom.style.width = px(width);
       const margin = calculateShorthandMargins(calculatedMargins);
-      console.log('Body margin string:', margin);
+      // console.log('Body margin string:', margin);
       dom.style.margin = margin;
 
       // dom.style.overflow = 'hidden';
