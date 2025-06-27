@@ -4,14 +4,14 @@
  * @description Utility functions for page nodes in the editor.
  */
 
-import { Node as PMNode, ResolvedPos } from "@tiptap/pm/model";
-import { EditorState } from "@tiptap/pm/state";
-import { PAGE_NODE_NAME } from "../../../constants/page";
-import { NodePosArray, NullableNodePos } from "../../../types/node";
-import { Nullable } from "../../../types/record";
-import { getParentNodePosOfType } from "../node";
-import { BODY_NODE_NAME } from "../../../constants/body";
-import { HEADER_FOOTER_NODE_NAME } from "../../../constants/pageRegions";
+import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
+import { EditorState } from '@tiptap/pm/state';
+import { PAGE_NODE_NAME } from '../../../constants/page';
+import { NodePosArray, NullableNodePos } from '../../../types/node';
+import { Nullable } from '../../../types/record';
+import { getParentNodePosOfType } from '../node';
+import { BODY_NODE_NAME } from '../../../constants/body';
+import { HEADER_FOOTER_NODE_NAME } from '../../../constants/pageRegions';
 
 /**
  * Check if the given node is a page node.
@@ -20,12 +20,12 @@ import { HEADER_FOOTER_NODE_NAME } from "../../../constants/pageRegions";
  * @returns {boolean} True if the node is a page node, false otherwise.
  */
 export const isPageNode = (node: Nullable<PMNode>): boolean => {
-    if (!node) {
-        console.warn("No node provided");
-        return false;
-    }
+  if (!node) {
+    console.warn('No node provided');
+    return false;
+  }
 
-    return node.type.name === PAGE_NODE_NAME;
+  return node.type.name === PAGE_NODE_NAME;
 };
 
 /**
@@ -35,19 +35,19 @@ export const isPageNode = (node: Nullable<PMNode>): boolean => {
  * @returns {boolean} True if the document has page nodes, false otherwise.
  */
 export const doesDocHavePageNodes = (state: EditorState): boolean => {
-    const { schema } = state;
-    const pageType = schema.nodes.page;
+  const { schema } = state;
+  const pageType = schema.nodes.page;
 
-    let hasPageNodes = false;
+  let hasPageNodes = false;
 
-    state.doc.forEach((node) => {
-        if (node.type === pageType) {
-            hasPageNodes = true;
-            return false;
-        }
-    });
+  state.doc.forEach((node) => {
+    if (node.type === pageType) {
+      hasPageNodes = true;
+      return false;
+    }
+  });
 
-    return hasPageNodes;
+  return hasPageNodes;
 };
 
 /**
@@ -57,14 +57,14 @@ export const doesDocHavePageNodes = (state: EditorState): boolean => {
  * @returns {NodePosArray} A map of page positions to page nodes.
  */
 export const collectPageNodes = (doc: PMNode): NodePosArray => {
-    const pageNodes: NodePosArray = [];
-    doc.forEach((node, offset) => {
-        if (isPageNode(node)) {
-            pageNodes.push({ node, pos: offset });
-        }
-    });
+  const pageNodes: NodePosArray = [];
+  doc.forEach((node, offset) => {
+    if (isPageNode(node)) {
+      pageNodes.push({ node, pos: offset });
+    }
+  });
 
-    return pageNodes;
+  return pageNodes;
 };
 
 /**
@@ -75,16 +75,16 @@ export const collectPageNodes = (doc: PMNode): NodePosArray => {
  * @returns {NullableNodePos} The child node position of the page node at the given position.
  */
 export const getPageChildNodePosFromPosition = (doc: PMNode, $pos: ResolvedPos | number): NullableNodePos => {
-    if (typeof $pos === "number") {
-        return getPageChildNodePosFromPosition(doc, doc.resolve($pos));
-    }
+  if (typeof $pos === 'number') {
+    return getPageChildNodePosFromPosition(doc, doc.resolve($pos));
+  }
 
-    const pageChildPos = getParentNodePosOfType(doc, $pos, [BODY_NODE_NAME, HEADER_FOOTER_NODE_NAME]);
-    const pageChildNode = doc.nodeAt(pageChildPos.pos);
-    if (!pageChildNode) {
-        console.warn("No page child node found");
-        return { pos: -1, node: pageChildNode };
-    }
+  const pageChildPos = getParentNodePosOfType(doc, $pos, [BODY_NODE_NAME, HEADER_FOOTER_NODE_NAME]);
+  const pageChildNode = doc.nodeAt(pageChildPos.pos);
+  if (!pageChildNode) {
+    console.warn('No page child node found');
+    return { pos: -1, node: pageChildNode };
+  }
 
-    return { pos: pageChildPos.pos, node: pageChildNode };
+  return { pos: pageChildPos.pos, node: pageChildNode };
 };

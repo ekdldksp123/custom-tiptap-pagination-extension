@@ -4,16 +4,16 @@
  * @description Utility functions for getting page region attributes.
  */
 
-import { Node as PMNode } from "@tiptap/pm/model";
-import { PageRegion } from "../../types/pageRegions";
-import { Nullable } from "../../types/record";
-import { NullableNodePos } from "../../types/node";
-import { doesDocHavePageNodes } from "../nodes/page/page";
-import { getHeaderFooterNodeType, isHeaderFooterNode } from "../nodes/headerFooter/headerFooter";
-import { isBodyNode } from "../nodes/body/body";
-import { getPageNodeByPageNum } from "../nodes/page/pageNumber";
-import { isPageNumInRange, handleOutOfRangePageNum } from "../nodes/page/pageRange";
-import { EditorState } from "@tiptap/pm/state";
+import { Node as PMNode } from '@tiptap/pm/model';
+import { EditorState } from '@tiptap/pm/state';
+import { PageRegion } from '../../types/pageRegions';
+import { Nullable } from '../../types/record';
+import { NullableNodePos } from '../../types/node';
+import { doesDocHavePageNodes } from '../nodes/page/page';
+import { getHeaderFooterNodeType, isHeaderFooterNode } from '../nodes/headerFooter/headerFooter';
+import { isBodyNode } from '../nodes/body/body';
+import { getPageNodeByPageNum } from '../nodes/page/pageNumber';
+import { isPageNumInRange, handleOutOfRangePageNum } from '../nodes/page/pageRange';
 
 /**
  * Get the page region node of the current page by the page region type.
@@ -23,21 +23,21 @@ import { EditorState } from "@tiptap/pm/state";
  * @returns {Nullable<PMNode>} The neighbouring page region node or null if not found.
  */
 export const getPageRegionNode = (pageNode: PMNode, regionType: PageRegion): Nullable<PMNode> => {
-    let pageRegionNode: Nullable<PMNode> = null;
+  let pageRegionNode: Nullable<PMNode> = null;
 
-    pageNode.forEach((node) => {
-        if (isHeaderFooterNode(node)) {
-            if (getHeaderFooterNodeType(node) === regionType) {
-                pageRegionNode = node;
-            }
-        } else if (isBodyNode(node)) {
-            if (node.type.name === regionType) {
-                pageRegionNode = node;
-            }
-        }
-    });
+  pageNode.forEach((node) => {
+    if (isHeaderFooterNode(node)) {
+      if (getHeaderFooterNodeType(node) === regionType) {
+        pageRegionNode = node;
+      }
+    } else if (isBodyNode(node)) {
+      if (node.type.name === regionType) {
+        pageRegionNode = node;
+      }
+    }
+  });
 
-    return pageRegionNode;
+  return pageRegionNode;
 };
 
 /**
@@ -49,30 +49,30 @@ export const getPageRegionNode = (pageNode: PMNode, regionType: PageRegion): Nul
  * @returns {NullableNodePos} The neighbouring page region node and position or null if not found.
  */
 export const getPageRegionNodeAndPos = (pagePos: number, pageNode: PMNode, regionType: PageRegion): NullableNodePos => {
-    let pageRegionNode: Nullable<PMNode> = null;
-    let pos = pagePos;
+  let pageRegionNode: Nullable<PMNode> = null;
+  let pos = pagePos;
 
-    if (!pageNode) {
-        return { node: null, pos: -1 };
-    }
+  if (!pageNode) {
+    return { node: null, pos: -1 };
+  }
 
-    pageNode.forEach((node, offset) => {
-        if (!pageRegionNode) {
-            if (isHeaderFooterNode(node)) {
-                if (getHeaderFooterNodeType(node) === regionType) {
-                    pageRegionNode = node;
-                    pos += offset + 1;
-                }
-            } else if (isBodyNode(node)) {
-                if (node.type.name === regionType) {
-                    pageRegionNode = node;
-                    pos += offset + 1;
-                }
-            }
+  pageNode.forEach((node, offset) => {
+    if (!pageRegionNode) {
+      if (isHeaderFooterNode(node)) {
+        if (getHeaderFooterNodeType(node) === regionType) {
+          pageRegionNode = node;
+          pos += offset + 1;
         }
-    });
+      } else if (isBodyNode(node)) {
+        if (node.type.name === regionType) {
+          pageRegionNode = node;
+          pos += offset + 1;
+        }
+      }
+    }
+  });
 
-    return { node: pageRegionNode, pos: pageRegionNode ? pos : -1 };
+  return { node: pageRegionNode, pos: pageRegionNode ? pos : -1 };
 };
 
 /**
@@ -87,33 +87,31 @@ export const getPageRegionNodeAndPos = (pagePos: number, pageNode: PMNode, regio
  * @returns {T} The attribute of the specified body node or default.
  */
 export const getPageRegionAttributeByPageNum = <T>(
-    state: EditorState,
-    pageNum: number,
-    regionType: PageRegion,
-    defaultValue: T,
-    getNodeAttribute: (node: PMNode) => Nullable<T>
+  state: EditorState,
+  pageNum: number,
+  regionType: PageRegion,
+  defaultValue: T,
+  getNodeAttribute: (node: PMNode) => Nullable<T>,
 ): T => {
-    if (!doesDocHavePageNodes(state)) {
-        return defaultValue;
-    }
+  if (!doesDocHavePageNodes(state)) {
+    return defaultValue;
+  }
 
-    const { doc } = state;
+  const { doc } = state;
 
-    if (!isPageNumInRange(doc, pageNum)) {
-        return handleOutOfRangePageNum(state, pageNum, (s, p) =>
-            getPageRegionAttributeByPageNum(s, p, regionType, defaultValue, getNodeAttribute)
-        );
-    }
+  if (!isPageNumInRange(doc, pageNum)) {
+    return handleOutOfRangePageNum(state, pageNum, (s, p) => getPageRegionAttributeByPageNum(s, p, regionType, defaultValue, getNodeAttribute));
+  }
 
-    const pageNode = getPageNodeByPageNum(doc, pageNum);
-    if (!pageNode) {
-        return defaultValue;
-    }
+  const pageNode = getPageNodeByPageNum(doc, pageNum);
+  if (!pageNode) {
+    return defaultValue;
+  }
 
-    const pageRegionNode = getPageRegionNode(pageNode, regionType);
-    if (!pageRegionNode) {
-        return defaultValue;
-    }
+  const pageRegionNode = getPageRegionNode(pageNode, regionType);
+  if (!pageRegionNode) {
+    return defaultValue;
+  }
 
-    return getNodeAttribute(pageRegionNode) ?? defaultValue;
+  return getNodeAttribute(pageRegionNode) ?? defaultValue;
 };

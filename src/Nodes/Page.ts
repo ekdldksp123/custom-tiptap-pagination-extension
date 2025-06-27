@@ -1,3 +1,4 @@
+/* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable import/prefer-default-export */
 /**
  * @file /src/Nodes/Page.ts
@@ -5,10 +6,12 @@
  * @description Custom node for creating a page in the editor.
  */
 
-import { Node, NodeViewRendererProps, mergeAttributes } from '@tiptap/core';
-// import { DEFAULT_PAGE_BORDER_CONFIG } from '../constants/pageBorders';
+import {
+  Node, NodeViewRendererProps, mergeAttributes, Editor,
+} from '@tiptap/core';
+import { Transaction } from '@tiptap/pm/state';
 import { DEFAULT_PAPER_COLOUR } from '../constants/paperColours';
-import { PAGE_NODE_NAME, DEFAULT_PAGE_GAP, PAGE_ATTRIBUTES } from '../constants/page';
+import { PAGE_NODE_NAME, PAGE_ATTRIBUTES } from '../constants/page';
 import { getPaperDimensionsFromPageNode } from '../utils/nodes/page/attributes/paperSize';
 import { getPageNodePaperColour } from '../utils/nodes/page/attributes/paperColour';
 import { isPageNode } from '../utils/nodes/page/page';
@@ -27,18 +30,17 @@ interface PageNodeOptions {
   pageGap: number;
 }
 
+interface UpdateEventInfo {
+  editor: Editor;
+  transaction?: Transaction;
+}
+
 export const PageNode = Node.create<PageNodeOptions>({
   name: PAGE_NODE_NAME,
   group: 'block',
   content: 'block{1,3}', // We must have a body section and can optionally have a header and footer
   defining: true,
   isolating: false,
-
-  addOptions() {
-    return {
-      pageGap: DEFAULT_PAGE_GAP,
-    };
-  },
 
   addAttributes() {
     return addNodeAttributes(PAGE_ATTRIBUTES);
@@ -66,19 +68,40 @@ export const PageNode = Node.create<PageNodeOptions>({
       dom.style.height = px(mmToPx(height));
 
       // 페이지 번호 계산해서 data-set으로 저장
+      let currentPageNumber = 1; // 캐시된 페이지 번호
+
       const updatePageNumber = () => {
         if (typeof props.getPos === 'function') {
           const pos = props.getPos();
           const pageNumber = getPageNumber(this.editor.state.doc, pos, false); // 1-indexed
-          dom.setAttribute('data-page-number', String(pageNumber));
+
+          // 페이지 번호가 실제로 변경된 경우에만 DOM 업데이트
+          if (pageNumber !== currentPageNumber) {
+            currentPageNumber = pageNumber;
+            dom.setAttribute('data-page-number', String(pageNumber));
+          }
         }
       };
 
       // 초기 페이지 번호 설정
       updatePageNumber();
 
-      // 문서 업데이트 시 페이지 번호 재계산
-      const onUpdate = () => updatePageNumber();
+      // 문서 업데이트 시 페이지 번호 재계산 - 최적화됨
+      const onUpdate = (updateInfo: UpdateEventInfo) => {
+        // 페이지네이션 관련 업데이트인지 확인
+        const isPaginationUpdate = updateInfo?.transaction?.getMeta?.('pagination');
+
+        if (isPaginationUpdate) {
+          // 페이지네이션 중에는 즉시 업데이트하지 않고 지연
+          setTimeout(() => {
+            updatePageNumber();
+          }, 0);
+        } else {
+          // 일반 사용자 입력에만 즉시 반응
+          updatePageNumber();
+        }
+      };
+
       this.editor.on('update', onUpdate);
 
       const paperColour = getPageNodePaperColour(node) ?? DEFAULT_PAPER_COLOUR;
@@ -87,7 +110,8 @@ export const PageNode = Node.create<PageNodeOptions>({
       dom.style.overflow = 'hidden';
       dom.style.position = 'relative';
 
-      dom.style.marginTop = px(this.options.pageGap);
+      dom.style.marginTop = '0';
+      dom.style.marginBottom = '0';
       dom.style.marginLeft = 'auto';
       dom.style.marginRight = 'auto';
       dom.style.boxSizing = 'border-box';

@@ -1,30 +1,30 @@
 /**
  * Object containing line information about a paragraph
  */
-export type ParagraphLineInfo = {
-    /**
+export interface ParagraphLineInfo {
+  /**
      * The number of lines in the paragraph (as visible in the DOM)
      */
-    lineCount: number;
+  lineCount: number;
 
-    /**
+  /**
      * The offset of each line within the paragraph
      */
-    lineBreakOffsets: number[];
+  lineBreakOffsets: number[];
 
-    /**
+  /**
      * The line number of a specific position within the paragraph
      * (as visible in the DOM)
      */
-    lineNumber: number;
+  lineNumber: number;
 
-    /**
+  /**
      * The character offset within the line
      */
-    offsetInLine: number;
+  offsetInLine: number;
 
-    /**
+  /**
      * The distance in pixels from the start of the line
      */
-    offsetDistance: number;
-};
+  offsetDistance: number;
+}

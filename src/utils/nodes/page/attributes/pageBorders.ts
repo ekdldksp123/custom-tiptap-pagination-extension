@@ -4,18 +4,17 @@
  * @description Utility functions for handling page borders.
  */
 
-import { Transaction } from "@tiptap/pm/state";
-import { Dispatch, Editor } from "@tiptap/core";
-import { Node as PMNode } from "@tiptap/pm/model";
-import { PAGE_NODE_ATTR_KEYS } from "../../../../constants/page";
-import { DEFAULT_PAGE_BORDER_CONFIG } from "../../../../constants/pageBorders";
-import { BorderConfig } from "../../../../types/page";
-import { Nullable } from "../../../../types/record";
-import { px } from "../../../units";
-import { getPageAttributeByPageNum } from "../pageNumber";
-import { setPageNodePosSideConfig, updatePageSideConfig } from "../../../setSideConfig";
-import { MultiAxisSide } from "../../../../types/page";
-import { getPaginationExtensionOptions } from "../../../options";
+import { Transaction } from '@tiptap/pm/state';
+import { Dispatch, Editor } from '@tiptap/core';
+import { Node as PMNode } from '@tiptap/pm/model';
+import { PAGE_NODE_ATTR_KEYS } from '../../../../constants/page';
+import { DEFAULT_PAGE_BORDER_CONFIG } from '../../../../constants/pageBorders';
+import { BorderConfig, MultiAxisSide } from '../../../../types/page';
+import { Nullable } from '../../../../types/record';
+import { px } from '../../../units';
+import { getPageAttributeByPageNum } from '../pageNumber';
+import { setPageNodePosSideConfig, updatePageSideConfig } from '../../../setSideConfig';
+import { getPaginationExtensionOptions } from '../../../options';
 
 /**
  * Checks if a (single) border is valid.
@@ -24,9 +23,7 @@ import { getPaginationExtensionOptions } from "../../../options";
  * @param border - The border to check.
  * @returns {boolean} True if the border is valid, false otherwise.
  */
-export const isBorderValid = (border: number): boolean => {
-    return border >= 0 && isFinite(border);
-};
+export const isBorderValid = (border: number): boolean => border >= 0 && isFinite(border);
 
 /**
  * Checks if the page borders are valid.
@@ -35,9 +32,7 @@ export const isBorderValid = (border: number): boolean => {
  * @param pageBorder - The page borders to check.
  * @returns {boolean} True if the page borders are valid, false otherwise.
  */
-export const isValidPageBorders = (pageBorder: BorderConfig): boolean => {
-    return Object.values(pageBorder).every(isBorderValid);
-};
+export const isValidPageBorders = (pageBorder: BorderConfig): boolean => Object.values(pageBorder).every(isBorderValid);
 
 /**
  * Get the page borders from a page node.
@@ -46,8 +41,8 @@ export const isValidPageBorders = (pageBorder: BorderConfig): boolean => {
  * @returns {Nullable<BorderConfig>} The page borders of the specified page.
  */
 export const getPageNodePageBorders = (pageNode: PMNode): Nullable<BorderConfig> => {
-    const { attrs } = pageNode;
-    return attrs[PAGE_NODE_ATTR_KEYS.pageBorders];
+  const { attrs } = pageNode;
+  return attrs[PAGE_NODE_ATTR_KEYS.pageBorders];
 };
 
 /**
@@ -58,10 +53,12 @@ export const getPageNodePageBorders = (pageNode: PMNode): Nullable<BorderConfig>
  * order is (top, right, bottom, left). See https://developer.mozilla.org/en-US/docs/Web/CSS/border.
  */
 export const calculateShorthandPageBorders = (pageBorders: BorderConfig): string => {
-    const { top, right, bottom, left } = pageBorders;
+  const {
+    top, right, bottom, left,
+  } = pageBorders;
 
-    const borders = [top, right, bottom, left].map(px).join(" ");
-    return borders;
+  const borders = [top, right, bottom, left].map(px).join(' ');
+  return borders;
 };
 
 /**
@@ -72,8 +69,7 @@ export const calculateShorthandPageBorders = (pageBorders: BorderConfig): string
  * @param pageNum - The page number to retrieve the page border config for.
  * @returns {BorderConfig} The page border config of the specified page or default.
  */
-export const getPageNumPageBorders = (editor: Editor, pageNum: number): BorderConfig =>
-    getPageAttributeByPageNum(editor.state, pageNum, getPaginationExtensionOptions(editor).defaultPageBorders, getPageNodePageBorders);
+export const getPageNumPageBorders = (editor: Editor, pageNum: number): BorderConfig => getPageAttributeByPageNum(editor.state, pageNum, getPaginationExtensionOptions(editor).defaultPageBorders, getPageNodePageBorders);
 
 /**
  * Set the page borders of a page node.
@@ -86,23 +82,21 @@ export const getPageNumPageBorders = (editor: Editor, pageNum: number): BorderCo
  * @returns {boolean} True if the page borders were set, false otherwise.
  */
 export const setPageNodePosPageBorders = (
-    tr: Transaction,
-    dispatch: Dispatch,
-    pagePos: number,
-    pageNode: PMNode,
-    pageBorders: BorderConfig
-): boolean => {
-    return setPageNodePosSideConfig(
-        tr,
-        dispatch,
-        pagePos,
-        pageNode,
-        pageBorders,
-        isValidPageBorders,
-        getPageNodePageBorders,
-        PAGE_NODE_ATTR_KEYS.pageBorders
-    );
-};
+  tr: Transaction,
+  dispatch: Dispatch,
+  pagePos: number,
+  pageNode: PMNode,
+  pageBorders: BorderConfig,
+): boolean => setPageNodePosSideConfig(
+  tr,
+  dispatch,
+  pagePos,
+  pageNode,
+  pageBorders,
+  isValidPageBorders,
+  getPageNodePageBorders,
+  PAGE_NODE_ATTR_KEYS.pageBorders,
+);
 
 /**
  * Updates the border on the given page. Does not dispatch the transaction.
@@ -114,16 +108,14 @@ export const setPageNodePosPageBorders = (
  * @param value - The new value of the border.
  * @returns {boolean} True if the border was updated, false otherwise.
  */
-export const updatePageBorder = (tr: Transaction, pagePos: number, pageNode: PMNode, border: MultiAxisSide, value: number): boolean => {
-    return updatePageSideConfig(
-        tr,
-        pagePos,
-        pageNode,
-        border,
-        value,
-        getPageNodePageBorders,
-        isValidPageBorders,
-        DEFAULT_PAGE_BORDER_CONFIG,
-        PAGE_NODE_ATTR_KEYS.pageBorders
-    );
-};
+export const updatePageBorder = (tr: Transaction, pagePos: number, pageNode: PMNode, border: MultiAxisSide, value: number): boolean => updatePageSideConfig(
+  tr,
+  pagePos,
+  pageNode,
+  border,
+  value,
+  getPageNodePageBorders,
+  isValidPageBorders,
+  DEFAULT_PAGE_BORDER_CONFIG,
+  PAGE_NODE_ATTR_KEYS.pageBorders,
+);

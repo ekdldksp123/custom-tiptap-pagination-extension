@@ -4,14 +4,16 @@
  * @description Utility functions for paginating the editor content.
  */
 
-import { NodeType, Node as PMNode, ResolvedPos, Schema } from "@tiptap/pm/model";
-import { PAGE_NODE_NAME } from "../constants/page";
-import { BODY_NODE_NAME } from "../constants/body";
-import { HEADER_FOOTER_NODE_NAME } from "../constants/pageRegions";
-import { PaginationNodeTypes } from "../types/pagination";
-import { getStartOfBodyPosition, getEndOfBodyPosition } from "./nodes/body/bodyPosition";
-import { getEndOfParagraphPosition, getStartOfParagraphPosition } from "./nodes/paragraph";
-import { getStartOfPageAmendmentPosition, getEndOfPageAmendmentPosition } from "./nodes/headerFooter/headerFooterPosition";
+import {
+  NodeType, Node as PMNode, ResolvedPos, Schema,
+} from '@tiptap/pm/model';
+import { PAGE_NODE_NAME } from '../constants/page';
+import { BODY_NODE_NAME } from '../constants/body';
+import { HEADER_FOOTER_NODE_NAME } from '../constants/pageRegions';
+import { PaginationNodeTypes } from '../types/pagination';
+import { getStartOfBodyPosition, getEndOfBodyPosition } from './nodes/body/bodyPosition';
+import { getEndOfParagraphPosition, getStartOfParagraphPosition } from './nodes/paragraph';
+import { getStartOfPageAmendmentPosition, getEndOfPageAmendmentPosition } from './nodes/headerFooter/headerFooterPosition';
 
 /**
  * Get the start of the page amendment and paragraph positions.
@@ -22,13 +24,13 @@ import { getStartOfPageAmendmentPosition, getEndOfPageAmendmentPosition } from "
  * page amendment and paragraph.
  */
 export const getStartOfPageAmendmentAndParagraphPosition = (
-    doc: PMNode,
-    pos: ResolvedPos | number
+  doc: PMNode,
+  pos: ResolvedPos | number,
 ): { startOfPageAmendmentPos: number; startOfParagraphPos: number } => {
-    const startOfParagraphPos = getStartOfParagraphPosition(doc, pos);
-    const startOfPageAmendmentPos = getStartOfPageAmendmentPosition(doc, pos);
+  const startOfParagraphPos = getStartOfParagraphPosition(doc, pos);
+  const startOfPageAmendmentPos = getStartOfPageAmendmentPosition(doc, pos);
 
-    return { startOfPageAmendmentPos, startOfParagraphPos };
+  return { startOfPageAmendmentPos, startOfParagraphPos };
 };
 
 /**
@@ -40,13 +42,13 @@ export const getStartOfPageAmendmentAndParagraphPosition = (
  * page amendment and paragraph.
  */
 export const getEndOfPageAmendmentAndParagraphPosition = (
-    doc: PMNode,
-    $pos: ResolvedPos | number
+  doc: PMNode,
+  $pos: ResolvedPos | number,
 ): { endOfPageAmendmentPos: number; endOfParagraphPos: number } => {
-    const endOfParagraphPos = getEndOfParagraphPosition(doc, $pos);
-    const endOfPageAmendmentPos = getEndOfPageAmendmentPosition(doc, $pos);
+  const endOfParagraphPos = getEndOfParagraphPosition(doc, $pos);
+  const endOfPageAmendmentPos = getEndOfPageAmendmentPosition(doc, $pos);
 
-    return { endOfPageAmendmentPos, endOfParagraphPos };
+  return { endOfPageAmendmentPos, endOfParagraphPos };
 };
 
 /**
@@ -57,13 +59,13 @@ export const getEndOfPageAmendmentAndParagraphPosition = (
  * @returns {startOfBodyPos: number, startOfParagraphPos: number} The start positions of the body and paragraph.
  */
 export const getStartOfBodyAndParagraphPosition = (
-    doc: PMNode,
-    pos: ResolvedPos | number
+  doc: PMNode,
+  pos: ResolvedPos | number,
 ): { startOfBodyPos: number; startOfParagraphPos: number } => {
-    const startOfParagraphPos = getStartOfParagraphPosition(doc, pos);
-    const startOfBodyPos = getStartOfBodyPosition(doc, pos);
+  const startOfParagraphPos = getStartOfParagraphPosition(doc, pos);
+  const startOfBodyPos = getStartOfBodyPosition(doc, pos);
 
-    return { startOfBodyPos, startOfParagraphPos };
+  return { startOfBodyPos, startOfParagraphPos };
 };
 
 /**
@@ -74,13 +76,13 @@ export const getStartOfBodyAndParagraphPosition = (
  * @returns {endOfBodyPos: number, endOfParagraphPos: number} The end positions of the body and paragraph.
  */
 export const getEndOfBodyAndParagraphPosition = (
-    doc: PMNode,
-    $pos: ResolvedPos | number
+  doc: PMNode,
+  $pos: ResolvedPos | number,
 ): { endOfBodyPos: number; endOfParagraphPos: number } => {
-    const endOfParagraphPos = getEndOfParagraphPosition(doc, $pos);
-    const endOfBodyPos = getEndOfBodyPosition(doc, $pos);
+  const endOfParagraphPos = getEndOfParagraphPosition(doc, $pos);
+  const endOfBodyPos = getEndOfBodyPosition(doc, $pos);
 
-    return { endOfBodyPos, endOfParagraphPos };
+  return { endOfBodyPos, endOfParagraphPos };
 };
 
 /**
@@ -91,16 +93,18 @@ export const getEndOfBodyAndParagraphPosition = (
  * @throws {Error} Throws an error if the page, body, or header/footer node types are not found in the schema.
  */
 export const getPaginationNodeTypes = (schema: Schema): PaginationNodeTypes => {
-    const { nodes } = schema;
+  const { nodes } = schema;
 
-    const pageNodeType = nodes[PAGE_NODE_NAME];
-    const headerFooterNodeType: NodeType | undefined = nodes[HEADER_FOOTER_NODE_NAME];
-    const bodyNodeType = nodes[BODY_NODE_NAME];
-    const paragraphNodeType = nodes.paragraph;
+  const pageNodeType = nodes[PAGE_NODE_NAME];
+  const headerFooterNodeType: NodeType | undefined = nodes[HEADER_FOOTER_NODE_NAME];
+  const bodyNodeType = nodes[BODY_NODE_NAME];
+  const paragraphNodeType = nodes.paragraph;
 
-    if (!pageNodeType || !bodyNodeType) {
-        throw new Error("Page or body node type not found in schema");
-    }
+  if (!pageNodeType || !bodyNodeType) {
+    throw new Error('Page or body node type not found in schema');
+  }
 
-    return { pageNodeType, headerFooterNodeType, bodyNodeType, paragraphNodeType };
+  return {
+    pageNodeType, headerFooterNodeType, bodyNodeType, paragraphNodeType,
+  };
 };

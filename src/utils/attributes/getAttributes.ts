@@ -4,8 +4,8 @@
  * @description Utility functions for getting node attributes.
  */
 
-import { Attrs, Node as PMNode } from "@tiptap/pm/model";
-import { wrapJSONParse } from "../object";
+import { Attrs, Node as PMNode } from '@tiptap/pm/model';
+import { wrapJSONParse } from '../object';
 
 /**
  * Check if the node has the specified attribute.
@@ -15,8 +15,8 @@ import { wrapJSONParse } from "../object";
  * @returns {boolean} True if the node has the specified attribute, false otherwise.
  */
 export const nodeHasAttribute = (node: PMNode, attr: string): boolean => {
-    const { attrs } = node;
-    return attr in attrs && attrs[attr] !== undefined && attrs[attr] !== null;
+  const { attrs } = node;
+  return attr in attrs && attrs[attr] !== undefined && attrs[attr] !== null;
 };
 
 /**
@@ -30,29 +30,27 @@ export const nodeHasAttribute = (node: PMNode, attr: string): boolean => {
  * When it returns null or undefined, that is interpreted as an empty/default set of
  * attributes.
  */
-export const parseHTMLNodeGetAttrs =
-    (nodeTagAttribute: string, preventNestedNodes: boolean) =>
-    (node: HTMLElement): Attrs | false | null => {
-        const parent = node.parentElement;
+export const parseHTMLNodeGetAttrs = (nodeTagAttribute: string, preventNestedNodes: boolean) => (node: HTMLElement): Attrs | false | null => {
+  const parent = node.parentElement;
 
-        if (preventNestedNodes) {
-            if (parent && parent.hasAttribute(nodeTagAttribute)) {
-                return false;
-            }
-        }
+  if (preventNestedNodes) {
+    if (parent && parent.hasAttribute(nodeTagAttribute)) {
+      return false;
+    }
+  }
 
-        const attrs = Array.from(node.attributes);
+  const attrs = Array.from(node.attributes);
 
-        return attrs.reduce((acc, attribute) => {
-            const { name, value } = attribute;
+  return attrs.reduce((acc, attribute) => {
+    const { name, value } = attribute;
 
-            if (name in acc) {
-                return acc;
-            }
+    if (name in acc) {
+      return acc;
+    }
 
-            return {
-                ...acc,
-                [name]: wrapJSONParse(value),
-            };
-        }, {});
+    return {
+      ...acc,
+      [name]: wrapJSONParse(value),
     };
+  }, {});
+};

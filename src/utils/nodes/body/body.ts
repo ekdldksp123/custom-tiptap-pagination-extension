@@ -4,11 +4,11 @@
  * @description Utility functions for body in the editor.
  */
 
-import { Node as PMNode } from "@tiptap/pm/model";
-import { BODY_DEFAULT_ATTRIBUTES, BODY_NODE_ATTR_KEYS, BODY_NODE_NAME } from "../../../constants/body";
-import { Nullable } from "../../../types/record";
-import { BodyNodeAttributes } from "../../../types/body";
-import { MarginConfig } from "../../../types/page";
+import { Node as PMNode } from '@tiptap/pm/model';
+import { BODY_DEFAULT_ATTRIBUTES, BODY_NODE_ATTR_KEYS, BODY_NODE_NAME } from '../../../constants/body';
+import { Nullable } from '../../../types/record';
+import { BodyNodeAttributes } from '../../../types/body';
+import { MarginConfig } from '../../../types/page';
 
 /**
  * Check if the given node is a body node.
@@ -17,12 +17,12 @@ import { MarginConfig } from "../../../types/page";
  * @returns {boolean} True if the node is a body node, false otherwise.
  */
 export const isBodyNode = (node: Nullable<PMNode>): boolean => {
-    if (!node) {
-        console.warn("No node provided");
-        return false;
-    }
+  if (!node) {
+    console.warn('No node provided');
+    return false;
+  }
 
-    return node.type.name === BODY_NODE_NAME;
+  return node.type.name === BODY_NODE_NAME;
 };
 
 /**
@@ -31,8 +31,8 @@ export const isBodyNode = (node: Nullable<PMNode>): boolean => {
  * @returns {BodyNodeAttributes} The attributes of the specified body.
  */
 export const getBodyNodeAttributes = (bodyNode: PMNode): BodyNodeAttributes => {
-    const { attrs } = bodyNode;
-    return { ...BODY_DEFAULT_ATTRIBUTES, ...attrs };
+  const { attrs } = bodyNode;
+  return { ...BODY_DEFAULT_ATTRIBUTES, ...attrs };
 };
 
 /**
@@ -42,6 +42,6 @@ export const getBodyNodeAttributes = (bodyNode: PMNode): BodyNodeAttributes => {
  * @returns {Nullable<MarginConfig>} The page margins of the specified page.
  */
 export const getBodyNodeMargins = (bodyNode: PMNode): Nullable<MarginConfig> => {
-    const { attrs } = bodyNode;
-    return attrs[BODY_NODE_ATTR_KEYS.pageMargins];
+  const { attrs } = bodyNode;
+  return attrs[BODY_NODE_ATTR_KEYS.pageMargins];
 };

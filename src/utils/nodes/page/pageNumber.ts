@@ -4,13 +4,13 @@
  * @description Utility functions for page numbers
  */
 
-import { Node as PMNode, ResolvedPos } from "@tiptap/pm/model";
-import { EditorState } from "@tiptap/pm/state";
-import { NodePos } from "../../../types/node";
-import { Nullable } from "../../../types/record";
-import { collectPageNodes, doesDocHavePageNodes, isPageNode } from "./page";
-import { getPageNodeAndPosition } from "./pagePosition";
-import { handleOutOfRangePageNum, isPageNumInRange } from "./pageRange";
+import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
+import { EditorState } from '@tiptap/pm/state';
+import { NodePos } from '../../../types/node';
+import { Nullable } from '../../../types/record';
+import { collectPageNodes, doesDocHavePageNodes, isPageNode } from './page';
+import { getPageNodeAndPosition } from './pagePosition';
+import { handleOutOfRangePageNum, isPageNumInRange } from './pageRange';
 
 /**
  * Get the page node by page number.
@@ -21,18 +21,18 @@ import { handleOutOfRangePageNum, isPageNumInRange } from "./pageRange";
  * if the page could not be found.
  */
 export const getPageNodeByPageNum = (doc: PMNode, pageNum: number): Nullable<PMNode> => {
-    if (!isPageNumInRange(doc, pageNum)) {
-        console.warn("Page number:", pageNum, "is out of range for the document");
-        return null;
-    }
+  if (!isPageNumInRange(doc, pageNum)) {
+    console.warn('Page number:', pageNum, 'is out of range for the document');
+    return null;
+  }
 
-    const pageNode = doc.child(pageNum);
-    if (!isPageNode(pageNode)) {
-        console.error("Unexpected! Doc child num:", pageNum, "is not a page node!");
-        return null;
-    }
+  const pageNode = doc.child(pageNum);
+  if (!isPageNode(pageNode)) {
+    console.error('Unexpected! Doc child num:', pageNum, 'is not a page node!');
+    return null;
+  }
 
-    return pageNode;
+  return pageNode;
 };
 
 /**
@@ -44,13 +44,13 @@ export const getPageNodeByPageNum = (doc: PMNode, pageNum: number): Nullable<PMN
  * if the page could not be found.
  */
 export const getPageNodePosByPageNum = (doc: PMNode, pageNum: number): Nullable<NodePos> => {
-    if (!isPageNumInRange(doc, pageNum)) {
-        console.warn("Page number:", pageNum, "is out of range for the document");
-        return null;
-    }
+  if (!isPageNumInRange(doc, pageNum)) {
+    console.warn('Page number:', pageNum, 'is out of range for the document');
+    return null;
+  }
 
-    const pageNodes = collectPageNodes(doc);
-    return pageNodes[pageNum];
+  const pageNodes = collectPageNodes(doc);
+  return pageNodes[pageNum];
 };
 
 /**
@@ -61,31 +61,37 @@ export const getPageNodePosByPageNum = (doc: PMNode, pageNum: number): Nullable<
  * @param zeroIndexed - Whether to return the page number as zero-indexed. Default is true.
  * @returns {number} The page number of the resolved position.
  */
-export const getPageNumber = (doc: PMNode, $pos: ResolvedPos | number, zeroIndexed: boolean = true): number => {
-    if (typeof $pos === "number") {
-        return getPageNumber(doc, doc.resolve($pos), zeroIndexed);
+export const getPageNumber = (doc: PMNode, $pos: ResolvedPos | number, zeroIndexed = true): number => {
+  if (typeof $pos === 'number') {
+    return getPageNumber(doc, doc.resolve($pos), zeroIndexed);
+  }
+
+  try {
+    const { pos: pagePos } = getPageNodeAndPosition(doc, $pos);
+    if (pagePos < 0) {
+      if (Math.random() < 0.1) {
+        console.log('Unable to find page node, returning 0 as fallback');
+      }
+      return 0;
     }
 
-    try {
-        const { pos: pagePos } = getPageNodeAndPosition(doc, $pos);
-        if (pagePos < 0) {
-            console.log("Unable to find page node, returning 0 as fallback");
-            return 0; // 기본값으로 첫 번째 페이지 반환
-        }
+    const pageNodes = collectPageNodes(doc);
+    const pageNodeIndex = pageNodes.findIndex((node) => node.pos === pagePos);
 
-        const pageNodes = collectPageNodes(doc);
-        const pageNodeIndex = pageNodes.findIndex((node) => node.pos === pagePos);
-        
-        if (pageNodeIndex === -1) {
-            console.log("Page node not found in collected nodes, returning 0 as fallback");
-            return 0;
-        }
-        
-        return pageNodeIndex + (zeroIndexed ? 0 : 1);
-    } catch (error) {
-        console.warn("Error getting page number:", error);
-        return 0; // 에러 발생 시 첫 번째 페이지 반환
+    if (pageNodeIndex === -1) {
+      if (Math.random() < 0.1) {
+        console.log('Page node not found in collected nodes, returning 0 as fallback');
+      }
+      return 0;
     }
+
+    return pageNodeIndex + (zeroIndexed ? 0 : 1);
+  } catch (error) {
+    if (Math.random() < 0.05) {
+      console.warn('Error getting page number:', error);
+    }
+    return 0;
+  }
 };
 
 /**
@@ -99,25 +105,25 @@ export const getPageNumber = (doc: PMNode, $pos: ResolvedPos | number, zeroIndex
  * @returns {T} The attribute of the specified page or default.
  */
 export const getPageAttributeByPageNum = <T>(
-    state: EditorState,
-    pageNum: number,
-    defaultValue: T,
-    getNodeAttribute: (node: PMNode) => Nullable<T>
+  state: EditorState,
+  pageNum: number,
+  defaultValue: T,
+  getNodeAttribute: (node: PMNode) => Nullable<T>,
 ): T => {
-    if (!doesDocHavePageNodes(state)) {
-        return defaultValue;
-    }
+  if (!doesDocHavePageNodes(state)) {
+    return defaultValue;
+  }
 
-    const { doc } = state;
+  const { doc } = state;
 
-    if (!isPageNumInRange(doc, pageNum)) {
-        return handleOutOfRangePageNum(state, pageNum, (s, p) => getPageAttributeByPageNum(s, p, defaultValue, getNodeAttribute));
-    }
+  if (!isPageNumInRange(doc, pageNum)) {
+    return handleOutOfRangePageNum(state, pageNum, (s, p) => getPageAttributeByPageNum(s, p, defaultValue, getNodeAttribute));
+  }
 
-    const pageNode = getPageNodeByPageNum(doc, pageNum);
-    if (!pageNode) {
-        return defaultValue;
-    }
+  const pageNode = getPageNodeByPageNum(doc, pageNum);
+  if (!pageNode) {
+    return defaultValue;
+  }
 
-    return getNodeAttribute(pageNode) ?? defaultValue;
+  return getNodeAttribute(pageNode) ?? defaultValue;
 };

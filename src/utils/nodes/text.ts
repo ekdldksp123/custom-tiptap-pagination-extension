@@ -4,10 +4,10 @@
  * @description Utility functions for text nodes.
  */
 
-import { Node as PMNode, ResolvedPos } from "@tiptap/pm/model";
-import { Nullable } from "../../types/record";
-import { NullableNodePos } from "../../types/node";
-import { getParentNodePosOfType } from "./node";
+import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
+import { Nullable } from '../../types/record';
+import { NullableNodePos } from '../../types/node';
+import { getParentNodePosOfType } from './node';
 
 /**
  * Check if the given node is a text node.
@@ -16,12 +16,12 @@ import { getParentNodePosOfType } from "./node";
  * @returns {boolean} True if the node is a text node, false otherwise.
  */
 export const isTextNode = (node: Nullable<PMNode>): boolean => {
-    if (!node) {
-        console.warn("No node provided");
-        return false;
-    }
+  if (!node) {
+    console.warn('No node provided');
+    return false;
+  }
 
-    return node.type.name === "text";
+  return node.type.name === 'text';
 };
 
 /**
@@ -32,16 +32,16 @@ export const isTextNode = (node: Nullable<PMNode>): boolean => {
  * @returns {boolean} True if the position is at the start of the text node, false otherwise.
  */
 export const isAtStartOfTextNode = (doc: PMNode, $pos: ResolvedPos | number): boolean => {
-    if (typeof $pos === "number") {
-        return isAtStartOfTextNode(doc, doc.resolve($pos));
-    }
+  if (typeof $pos === 'number') {
+    return isAtStartOfTextNode(doc, doc.resolve($pos));
+  }
 
-    const { pos: textPos, node: textNode } = getTextNodeAndPosition(doc, $pos);
-    if (!textNode) {
-        return false;
-    }
+  const { pos: textPos, node: textNode } = getTextNodeAndPosition(doc, $pos);
+  if (!textNode) {
+    return false;
+  }
 
-    return $pos.pos === textPos;
+  return $pos.pos === textPos;
 };
 
 /**
@@ -52,16 +52,16 @@ export const isAtStartOfTextNode = (doc: PMNode, $pos: ResolvedPos | number): bo
  * @returns {boolean} True if the position is at the end of the text node, false otherwise.
  */
 export const isAtEndOfTextNode = (doc: PMNode, $pos: ResolvedPos | number): boolean => {
-    if (typeof $pos === "number") {
-        return isAtEndOfTextNode(doc, doc.resolve($pos));
-    }
+  if (typeof $pos === 'number') {
+    return isAtEndOfTextNode(doc, doc.resolve($pos));
+  }
 
-    const { pos: textPos, node: textNode } = getTextNodeAndPosition(doc, $pos);
-    if (!textNode) {
-        return false;
-    }
+  const { pos: textPos, node: textNode } = getTextNodeAndPosition(doc, $pos);
+  if (!textNode) {
+    return false;
+  }
 
-    return $pos.pos + 1 === textPos + textNode.nodeSize;
+  return $pos.pos + 1 === textPos + textNode.nodeSize;
 };
 
 /**
@@ -71,9 +71,7 @@ export const isAtEndOfTextNode = (doc: PMNode, $pos: ResolvedPos | number): bool
  * @param pos - The resolved position in the document or the absolute position of the node.
  * @returns {number} The position of the text node.
  */
-export const getThisTextNodePosition = (doc: PMNode, pos: ResolvedPos | number): number => {
-    return getParentNodePosOfType(doc, pos, "text").pos;
-};
+export const getThisTextNodePosition = (doc: PMNode, pos: ResolvedPos | number): number => getParentNodePosOfType(doc, pos, 'text').pos;
 
 /**
  * Get the text node and the position of the text node.
@@ -83,18 +81,18 @@ export const getThisTextNodePosition = (doc: PMNode, pos: ResolvedPos | number):
  * @returns {NullableNodePos} The text node and the position of the text node.
  */
 export const getTextNodeAndPosition = (doc: PMNode, pos: ResolvedPos | number): NullableNodePos => {
-    if (typeof pos === "number") {
-        return getTextNodeAndPosition(doc, doc.resolve(pos));
-    }
+  if (typeof pos === 'number') {
+    return getTextNodeAndPosition(doc, doc.resolve(pos));
+  }
 
-    const textPos = getThisTextNodePosition(doc, pos);
-    const textNode = doc.nodeAt(textPos);
-    if (!isTextNode(textNode)) {
-        console.warn("No text node found");
-        return { pos: -1, node: textNode };
-    }
+  const textPos = getThisTextNodePosition(doc, pos);
+  const textNode = doc.nodeAt(textPos);
+  if (!isTextNode(textNode)) {
+    console.warn('No text node found');
+    return { pos: -1, node: textNode };
+  }
 
-    return { pos: textPos, node: textNode };
+  return { pos: textPos, node: textNode };
 };
 
 /**
@@ -105,22 +103,22 @@ export const getTextNodeAndPosition = (doc: PMNode, pos: ResolvedPos | number): 
  * @returns {DOMRect} The bounding rectangle of the text node.
  */
 export const measureText = (text: string, computedStyles: CSSStyleDeclaration): DOMRect => {
-    const span = document.createElement("span");
-    span.textContent = text;
-    span.style.position = "absolute";
-    span.style.visibility = "hidden";
-    span.style.whiteSpace = "nowrap";
-    span.style.font = computedStyles.font;
-    span.style.letterSpacing = computedStyles.letterSpacing;
-    span.style.wordSpacing = computedStyles.wordSpacing;
-    span.style.lineHeight = computedStyles.lineHeight;
+  const span = document.createElement('span');
+  span.textContent = text;
+  span.style.position = 'absolute';
+  span.style.visibility = 'hidden';
+  span.style.whiteSpace = 'nowrap';
+  span.style.font = computedStyles.font;
+  span.style.letterSpacing = computedStyles.letterSpacing;
+  span.style.wordSpacing = computedStyles.wordSpacing;
+  span.style.lineHeight = computedStyles.lineHeight;
 
-    document.body.appendChild(span);
+  document.body.appendChild(span);
 
-    const clientBoundingRect = span.getBoundingClientRect();
-    document.body.removeChild(span);
+  const clientBoundingRect = span.getBoundingClientRect();
+  document.body.removeChild(span);
 
-    return clientBoundingRect;
+  return clientBoundingRect;
 };
 
 /**
@@ -131,16 +129,16 @@ export const measureText = (text: string, computedStyles: CSSStyleDeclaration): 
  * @returns {number[]} The cumulative width of each character in the text node.
  */
 export const measureCumulativeTextWidths = (textContent: string, computedStyles: CSSStyleDeclaration): number[] => {
-    const cumulativeWidths: number[] = [];
+  const cumulativeWidths: number[] = [];
 
-    let cumulativeWidth = 0;
+  let cumulativeWidth = 0;
 
-    for (let i = 0; i < textContent.length; i++) {
-        const char = textContent[i];
-        const { width } = measureText(char, computedStyles);
-        cumulativeWidth += width;
-        cumulativeWidths.push(cumulativeWidth);
-    }
+  for (let i = 0; i < textContent.length; i++) {
+    const char = textContent[i];
+    const { width } = measureText(char, computedStyles);
+    cumulativeWidth += width;
+    cumulativeWidths.push(cumulativeWidth);
+  }
 
-    return cumulativeWidths;
+  return cumulativeWidths;
 };

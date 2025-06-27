@@ -10,6 +10,4 @@
  * @param str - The input string to convert.
  * @returns {string} The string in title case.
  */
-export const titleCase = (str: string) => {
-    return str.replace(/\b\w/g, (char) => char.toUpperCase());
-};
+export const titleCase = (str: string) => str.replace(/\b\w/g, (char) => char.toUpperCase());
