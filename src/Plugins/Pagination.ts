@@ -124,16 +124,17 @@ const PaginationPlugin = ({ editor, options }: PaginationPluginProps) => new Plu
           }
         };
 
+        // TODO QA때 정확하게 수치 다시 정하기
         if (isUserInput) {
           // Adjust delay based on change size
-          let delay = 10; // Default delay for small changes
+          let delay = 100; // Default delay for small changes
 
           if (isPossiblePaste) {
             // Longer delay for paste operations to ensure DOM is fully updated
-            delay = 50; // 50ms for paste operations
+            delay = 500; // 50ms for paste operations
           } else if (isLargeChange) {
             // Medium delay for other large changes
-            delay = 25; // 25ms for large changes
+            delay = 250; // 25ms for large changes
           }
 
           // For user input, add delay to ensure DOM is updated
