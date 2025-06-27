@@ -1,24 +1,19 @@
 {
-    "name": "tiptap-extension-pagination",
-    "version": "2.1.4",
+    "name": "inline-extension-pagination",
+    "version": "0.0.0",
     "description": "Add pagination to your Tiptap editor",
-    "author": {
-        "name": "Hugo Burton",
-        "email": "burto732@gmail.com",
-        "url": "https://www.github.com/hugs7"
-    },
     "keywords": [
         "tiptap",
         "pagination",
         "editor",
         "rich-text"
     ],
-    "license": "ISC",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/hugs7/tiptap-extension-pagination.git"
+    "author": {
+        "name": "Vinchae Kim",
+        "email": "punchlips97@gmail.com",
+        "url": "https://github.com/ekdldksp123"
     },
-    "homepage": "https://www.github.com/hugs7/tiptap-extension-pagination",
+    "license": "ISC",
     "type": "module",
     "main": "dist/index.js",
     "module": "dist/index.js",

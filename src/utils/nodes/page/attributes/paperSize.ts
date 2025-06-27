@@ -94,17 +94,17 @@ export const calculatePageContentPixelDimensions = (
   } = pageBorders;
   const verticalBorders = borderTop + borderBottom;
   const horizontalBorders = borderLeft + borderRight;
-  console.log('calculatePageContentPixelDimensions - paperWidth:', paperWidth);
-  console.log('calculatePageContentPixelDimensions - paperHeight:', paperHeight);
-  console.log('calculatePageContentPixelDimensions - verticalMargins:', verticalMargins);
-  console.log('calculatePageContentPixelDimensions - horizontalMargins:', horizontalMargins);
-  console.log('calculatePageContentPixelDimensions - verticalBorders:', verticalBorders);
-  console.log('calculatePageContentPixelDimensions - horizontalBorders:', horizontalBorders);
+  //   console.log('calculatePageContentPixelDimensions - paperWidth:', paperWidth);
+  //   console.log('calculatePageContentPixelDimensions - paperHeight:', paperHeight);
+  //   console.log('calculatePageContentPixelDimensions - verticalMargins:', verticalMargins);
+  //   console.log('calculatePageContentPixelDimensions - horizontalMargins:', horizontalMargins);
+  //   console.log('calculatePageContentPixelDimensions - verticalBorders:', verticalBorders);
+  //   console.log('calculatePageContentPixelDimensions - horizontalBorders:', horizontalBorders);
 
   const bodyHeight = mmToPx(paperHeight - verticalMargins) - verticalBorders;
   const bodyWidth = mmToPx(paperWidth - horizontalMargins) - horizontalBorders;
-  console.log('calculatePageContentPixelDimensions - bodyWidth:', bodyWidth);
-  console.log('calculatePageContentPixelDimensions - bodyHeight:', bodyHeight);
+  //   console.log('calculatePageContentPixelDimensions - bodyWidth:', bodyWidth);
+  //   console.log('calculatePageContentPixelDimensions - bodyHeight:', bodyHeight);
 
   return { bodyHeight, bodyWidth };
 };

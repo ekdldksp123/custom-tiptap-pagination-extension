@@ -70,7 +70,7 @@ export const BodyNode = Node.create({
       console.log('Body margin string:', margin);
       dom.style.margin = margin;
 
-      dom.style.overflow = 'hidden';
+      // dom.style.overflow = 'hidden';
       dom.style.position = 'relative';
 
       const contentDOM = document.createElement(baseElement);

@@ -40,7 +40,32 @@ export const buildPageView = (editor: Editor, view: EditorView, options: Paginat
     const { doc } = state;
 
     try {
+        // 추가 안전장치: 기본 구조 검증
+        if (!doc || !editor || !view || !options) {
+            console.warn("buildPageView: 필수 매개변수가 누락되었습니다");
+            return;
+        }
+
+        if (!doc.content || doc.content.size === 0) {
+            console.warn("buildPageView: 문서 내용이 비어있습니다");
+            return;
+        }
+
+        // 스키마 검증
+        const { schema } = state;
+        if (!schema || !schema.nodes.page || !schema.nodes.body) {
+            console.warn("buildPageView: 필요한 노드 타입이 스키마에 없습니다");
+            return;
+        }
+
         const contentNodes = collectContentNodes(doc);
+        
+        // 콘텐츠 노드가 없는 경우 처리
+        if (!contentNodes || contentNodes.length === 0) {
+            console.log("buildPageView: 처리할 콘텐츠 노드가 없습니다");
+            return;
+        }
+
         const nodeHeights = measureNodeHeights(view, contentNodes);
 
         // Record the cursor's old position
@@ -62,6 +87,29 @@ export const buildPageView = (editor: Editor, view: EditorView, options: Paginat
         dispatch(tr);
     } catch (error) {
         console.error("Error updating page view. Details:", error);
+        // 에러 발생 시에도 기본 페이지 구조 유지
+        try {
+            const { tr } = state;
+            if (!tr.doc.content.size || tr.doc.content.size === 0) {
+                // 완전히 비어있는 경우 기본 구조 생성
+                const { schema } = state;
+                const pageType = schema.nodes.page;
+                const bodyType = schema.nodes.body;
+                const paragraphType = schema.nodes.paragraph;
+                
+                if (pageType && bodyType && paragraphType) {
+                    const emptyParagraph = paragraphType.create();
+                    const bodyNode = bodyType.create({}, [emptyParagraph]);
+                    const pageNode = pageType.create({}, [bodyNode]);
+                    const newDoc = schema.topNodeType.create(null, [pageNode]);
+                    
+                    tr.replaceWith(0, tr.doc.content.size, newDoc.content);
+                    dispatch(tr);
+                }
+            }
+        } catch (fallbackError) {
+            console.error("페이지 구조 복구 중 에러 발생:", fallbackError);
+        }
     }
 };
 

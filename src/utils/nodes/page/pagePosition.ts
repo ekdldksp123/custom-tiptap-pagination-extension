@@ -18,7 +18,18 @@ import { isPageNumInRange } from "./pageRange";
  * @returns {number} The position of the page node.
  */
 export const getThisPageNodePosition = (doc: PMNode, pos: ResolvedPos | number): number => {
-    return getParentNodePosOfType(doc, pos, PAGE_NODE_NAME).pos;
+    try {
+        const parentNodePos = getParentNodePosOfType(doc, pos, PAGE_NODE_NAME);
+        // 안전장치: pos가 undefined인 경우를 체크
+        if (!parentNodePos || parentNodePos.pos === undefined) {
+            console.warn("Cannot find page node position, returning -1");
+            return -1;
+        }
+        return parentNodePos.pos;
+    } catch (error) {
+        console.warn("Error getting page node position:", error);
+        return -1;
+    }
 };
 
 /**
@@ -34,6 +45,12 @@ export const getPageNodeAndPosition = (doc: PMNode, pos: ResolvedPos | number): 
     }
 
     const pagePos = getThisPageNodePosition(doc, pos);
+    // 안전장치: pagePos가 -1인 경우 (페이지 노드를 찾을 수 없는 경우)
+    if (pagePos === -1) {
+        console.warn("No page node found at position");
+        return { pos: -1, node: null };
+    }
+    
     const pageNode = doc.nodeAt(pagePos);
     if (!isPageNode(pageNode)) {
         console.warn("No page node found");
