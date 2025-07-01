@@ -1,3 +1,4 @@
+/* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable import/prefer-default-export */
 /**
  * @point body 스타일 관리하는 부분
@@ -10,13 +11,12 @@ import { Node, NodeViewRendererProps, mergeAttributes } from '@tiptap/core';
 import { BODY_ATTRIBUTES, BODY_NODE_NAME } from '../constants/body';
 import { isBodyNode } from '../utils/nodes/body/body';
 import { parseHTMLNode } from '../utils/nodes/node';
-import { calculateShorthandMargins, calculateBodyMargins } from '../utils/nodes/body/attributes/pageMargins';
 import { px } from '../utils/units';
 import { calculateBodyDimensions } from '../utils/pageRegion/dimensions';
 import { constructChildOnlyClipboardPlugin } from '../utils/clipboard';
 import { addNodeAttributes } from '../utils/attributes/addAttributes';
 import { getPageNodeAndPosition } from '../utils/nodes/page/pagePosition';
-// import { getPageNumber } from '../utils/nodes/page/pageNumber';
+import { calculateShorthandMargins } from '../utils/nodes/body/attributes/pageMargins';
 
 const baseElement = 'div' as const;
 const bodyAttribute = 'data-page-body' as const;
@@ -45,32 +45,32 @@ export const BodyNode = Node.create({
       const { editor, node, getPos } = props;
       const pos = getPos();
 
-      // console.log('Body.addNodeView - node.attrs:', node.attrs);
-
       const { node: pageNode } = getPageNodeAndPosition(editor.state.doc, pos);
       if (!pageNode) {
         throw new Error(`Page node not found from body node at position ${pos}`);
       }
 
+      // renderHTML 로직을 직접 구현 (this.renderHTML 대신)
+      const htmlAttributes = mergeAttributes(node.attrs, { [bodyAttribute]: true, class: BODY_NODE_NAME });
       const dom = document.createElement(baseElement);
-      dom.setAttribute(bodyAttribute, String(true));
-      dom.classList.add(BODY_NODE_NAME);
+
+      // htmlAttributes를 DOM에 적용
+      Object.entries(htmlAttributes).forEach(([key, value]) => {
+        if (key === 'class') {
+          dom.className = value as string;
+        } else {
+          dom.setAttribute(key, String(value));
+        }
+      });
 
       const { width, height } = calculateBodyDimensions(editor, pageNode, node);
-      const calculatedMargins = calculateBodyMargins(node);
-
-      // console.log('Body dimensions (px):', { width, height });
-      // console.log('Body calculated margins:', calculatedMargins);
-
-      // dom.style.height = mm(height);
-      // dom.style.width = mm(width);
+      // 동적 스타일 적용
       dom.style.height = px(height);
       dom.style.width = px(width);
-      const margin = calculateShorthandMargins(calculatedMargins);
-      // console.log('Body margin string:', margin);
-      dom.style.margin = margin;
+      const { pageMargins } = node.attrs;
 
-      // dom.style.overflow = 'hidden';
+      const margin = calculateShorthandMargins(pageMargins);
+      dom.style.margin = margin;
       dom.style.position = 'relative';
 
       const contentDOM = document.createElement(baseElement);
