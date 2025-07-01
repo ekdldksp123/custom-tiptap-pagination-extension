@@ -6,6 +6,7 @@
 
 import { Node as PMNode } from '@tiptap/pm/model';
 import { EditorState } from '@tiptap/pm/state';
+
 import { inRange } from '../../math';
 
 /**

@@ -5,6 +5,7 @@
  */
 
 import { Node as PMNode } from '@tiptap/pm/model';
+
 import { AttributeConfig } from './page';
 import { Nullable } from './record';
 

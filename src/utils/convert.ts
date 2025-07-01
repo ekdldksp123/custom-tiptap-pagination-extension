@@ -1,4 +1,4 @@
-/* eslint-disable import/prefer-default-export */
+ 
 
 export function convertToOriginalHTML(html: string): string {
   // DOM 파서를 사용하여 처리
@@ -13,7 +13,7 @@ export function convertToOriginalHTML(html: string): string {
     const bodyNode = pageNode.querySelector('[data-page-body]');
     if (bodyNode) {
       // body의 innerHTML을 page 위치에 삽입
-      // eslint-disable-next-line no-param-reassign
+       
       pageNode.outerHTML = bodyNode.innerHTML;
     }
   });

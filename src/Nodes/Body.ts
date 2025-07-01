@@ -1,5 +1,5 @@
-/* eslint-disable import/no-extraneous-dependencies */
-/* eslint-disable import/prefer-default-export */
+ 
+ 
 /**
  * @point body 스타일 관리하는 부분
  * @file /src/Nodes/Body.ts
@@ -8,15 +8,16 @@
  */
 
 import { Node, NodeViewRendererProps, mergeAttributes } from '@tiptap/core';
+
 import { BODY_ATTRIBUTES, BODY_NODE_NAME } from '../constants/body';
+import { addNodeAttributes } from '../utils/attributes/addAttributes';
+import { constructChildOnlyClipboardPlugin } from '../utils/clipboard';
+import { calculateShorthandMargins } from '../utils/nodes/body/attributes/pageMargins';
 import { isBodyNode } from '../utils/nodes/body/body';
 import { parseHTMLNode } from '../utils/nodes/node';
-import { px } from '../utils/units';
-import { calculateBodyDimensions } from '../utils/pageRegion/dimensions';
-import { constructChildOnlyClipboardPlugin } from '../utils/clipboard';
-import { addNodeAttributes } from '../utils/attributes/addAttributes';
 import { getPageNodeAndPosition } from '../utils/nodes/page/pagePosition';
-import { calculateShorthandMargins } from '../utils/nodes/body/attributes/pageMargins';
+import { calculateBodyDimensions } from '../utils/pageRegion/dimensions';
+import { px } from '../utils/units';
 
 const baseElement = 'div' as const;
 const bodyAttribute = 'data-page-body' as const;

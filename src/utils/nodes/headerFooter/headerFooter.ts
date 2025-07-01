@@ -5,8 +5,7 @@
  */
 
 import { Node as PMNode } from '@tiptap/pm/model';
-import { HeaderNodeAttributes, FooterNodeAttributes, HeaderFooter } from '../../../types/pageRegions';
-import { Nullable } from '../../../types/record';
+
 import {
   HEADER_DEFAULT_ATTRIBUTES,
   FOOTER_DEFAULT_ATTRIBUTES,
@@ -14,6 +13,8 @@ import {
   HEADER_FOOTER_NODE_NAME,
 } from '../../../constants/pageRegions';
 import { XMarginConfig } from '../../../types/page';
+import { HeaderNodeAttributes, FooterNodeAttributes, HeaderFooter } from '../../../types/pageRegions';
+import { Nullable } from '../../../types/record';
 
 /**
  * Determines if the given node is a header node.

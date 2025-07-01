@@ -5,6 +5,7 @@
  */
 
 import { AnyExtension, Editor } from '@tiptap/core';
+
 import { Undefinable } from '../types/record';
 
 /**

@@ -6,8 +6,10 @@
 
 import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
 import { EditorState } from '@tiptap/pm/state';
+
 import { NodePos } from '../../../types/node';
 import { Nullable } from '../../../types/record';
+
 import { collectPageNodes, doesDocHavePageNodes, isPageNode } from './page';
 import { getPageNodeAndPosition } from './pagePosition';
 import { handleOutOfRangePageNum, isPageNumInRange } from './pageRange';

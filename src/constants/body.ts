@@ -4,8 +4,9 @@
  * @description Constants for body node in the editor.
  */
 
-import { NodeAttributes } from '../types/node';
 import { BodyNodeAttributes } from '../types/body';
+import { NodeAttributes } from '../types/node';
+
 import { DEFAULT_PAGE_MARGIN_CONFIG } from './pageMargins';
 
 export const BODY_NODE_NAME = 'body' as const;

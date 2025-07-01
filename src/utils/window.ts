@@ -5,6 +5,7 @@
  */
 
 import { MM_PER_INCH, STANDARD_PIXELS_PER_INCH } from '../constants/sizing';
+
 import { pythagoreanTheorem } from './math';
 
 /**
@@ -24,7 +25,7 @@ export const calculateWindowDPI = (): number => {
  * @param mm - The length in millimeters.
  * @returns The length in pixels.
  */
-// eslint-disable-next-line import/prefer-default-export
+ 
 export const mmToPx = (mm: number): number => {
   const dpi = calculateWindowDPI();
   const inches = mm / MM_PER_INCH;

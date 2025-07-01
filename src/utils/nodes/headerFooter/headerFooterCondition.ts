@@ -5,10 +5,12 @@
  */
 
 import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
-import { getPageChildNodePosFromPosition } from '../page/page';
-import { isPositionWithinParagraph } from '../paragraph';
+
 import { getEndOfPageAmendmentAndParagraphPosition, getStartOfPageAmendmentAndParagraphPosition } from '../../pagination';
 import { isAtEndOfNode, isAtStartOfNode } from '../../positionCondition';
+import { getPageChildNodePosFromPosition } from '../page/page';
+import { isPositionWithinParagraph } from '../paragraph';
+
 import { isHeaderFooterNode } from './headerFooter';
 
 /**

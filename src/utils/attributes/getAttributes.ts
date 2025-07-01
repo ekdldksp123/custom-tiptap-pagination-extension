@@ -5,6 +5,7 @@
  */
 
 import { Attrs, Node as PMNode } from '@tiptap/pm/model';
+
 import { wrapJSONParse } from '../object';
 
 /**

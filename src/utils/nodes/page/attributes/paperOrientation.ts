@@ -5,15 +5,18 @@
  */
 
 import { Dispatch, Editor } from '@tiptap/core';
-import { Transaction } from '@tiptap/pm/state';
 import { Node as PMNode } from '@tiptap/pm/model';
+import { Transaction } from '@tiptap/pm/state';
+
 import { PAGE_NODE_ATTR_KEYS } from '../../../../constants/page';
-import { Nullable } from '../../../../types/record';
 import { PaperOrientation } from '../../../../types/paper';
+import { Nullable } from '../../../../types/record';
+import { getPaginationExtensionOptions } from '../../../options';
 import { isPageNode } from '../page';
 import { getPageAttributeByPageNum } from '../pageNumber';
+
 import { setPageNodeAttribute } from './setPageAttributes';
-import { getPaginationExtensionOptions } from '../../../options';
+
 
 /**
  * Get the paper orientation of a particular page node in the document.

@@ -5,6 +5,7 @@
  */
 
 import { Attributes } from '@tiptap/core';
+
 import { NodeAttributes } from '../../types/node';
 
 /**

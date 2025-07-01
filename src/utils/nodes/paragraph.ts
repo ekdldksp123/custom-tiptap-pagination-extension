@@ -6,19 +6,21 @@
 
 import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
 import { EditorView } from '@tiptap/pm/view';
-import { Nullable } from '../../types/record';
+
 import { NullableNodePos } from '../../types/node';
+import { ParagraphLineInfo } from '../../types/paragraph';
+import { Nullable } from '../../types/record';
+import { binarySearch, findClosestIndex, inRange } from '../math';
+
+import { getBodyAfterPos, getBodyBeforePos, getEndOfBodyPosition } from './body/bodyPosition';
+import { isPosAtEndOfDocument, isPosAtStartOfDocument } from './document';
+import { isAtHardBreak } from './hardBreak';
 import {
   getParentNodePosOfType, getPositionNodeType, isAtomNode, isNodeEmpty,
 } from './node';
-import { isPosAtEndOfDocument, isPosAtStartOfDocument } from './document';
-import { binarySearch, findClosestIndex, inRange } from '../math';
-import { getBodyAfterPos, getBodyBeforePos, getEndOfBodyPosition } from './body/bodyPosition';
-import { ParagraphLineInfo } from '../../types/paragraph';
 import {
   isAtEndOfTextNode, isAtStartOfTextNode, measureCumulativeTextWidths, measureText,
 } from './text';
-import { isAtHardBreak } from './hardBreak';
 
 /**
  * Check if the given node is a paragraph node.

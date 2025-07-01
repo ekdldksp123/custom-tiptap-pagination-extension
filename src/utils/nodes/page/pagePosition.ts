@@ -4,12 +4,14 @@
  * @description Utility functions for page position nodes.
  */
 
-// eslint-disable-next-line import/no-extraneous-dependencies
+ 
 import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
+
 import { PAGE_NODE_NAME } from '../../../constants/page';
-import { getParentNodePosOfType } from '../node';
-import { isPageNode } from './page';
 import { DirectChild, NullableNodePos } from '../../../types/node';
+import { getParentNodePosOfType } from '../node';
+
+import { isPageNode } from './page';
 import { isPageNumInRange } from './pageRange';
 
 /**
@@ -22,7 +24,7 @@ export const getThisPageNodePosition = (doc: PMNode, pos: ResolvedPos | number):
   try {
     const parentNodePos = getParentNodePosOfType(doc, pos, PAGE_NODE_NAME);
     // 안전장치: pos가 undefined인 경우를 체크
-    if (!parentNodePos || parentNodePos.pos === undefined) {
+    if (parentNodePos?.pos === undefined) {
       console.warn('Cannot find page node position, returning -1');
       return -1;
     }

@@ -4,20 +4,23 @@
  * @description Utility functions for paper colours.
  */
 
-import { Transaction } from '@tiptap/pm/state';
 import { Dispatch, Editor } from '@tiptap/core';
 import { Node as PMNode } from '@tiptap/pm/model';
-import { DARK_PAPER_COLOUR, LIGHT_PAPER_COLOUR } from '../../../../constants/paperColours';
+import { Transaction } from '@tiptap/pm/state';
+
 import { PAGE_NODE_ATTR_KEYS } from '../../../../constants/page';
+import { DARK_PAPER_COLOUR, LIGHT_PAPER_COLOUR } from '../../../../constants/paperColours';
 import { DARK_THEME } from '../../../../constants/theme';
 import { Nullable } from '../../../../types/record';
+import { nodeHasAttribute } from '../../../attributes/getAttributes';
+import { isValidColour } from '../../../colour';
+import { getPaginationExtensionOptions } from '../../../options';
+import { getDeviceTheme } from '../../../theme';
 import { isPageNode } from '../page';
 import { getPageAttributeByPageNum } from '../pageNumber';
-import { isValidColour } from '../../../colour';
-import { nodeHasAttribute } from '../../../attributes/getAttributes';
-import { getDeviceTheme } from '../../../theme';
+
 import { setPageNodeAttribute } from './setPageAttributes';
-import { getPaginationExtensionOptions } from '../../../options';
+
 
 /**
  * Get the paper colour based on the device theme.

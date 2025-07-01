@@ -7,18 +7,19 @@
 import { Dispatch, Editor } from '@tiptap/core';
 import { Node as PMNode } from '@tiptap/pm/model';
 import { Transaction } from '@tiptap/pm/state';
+
 import { BODY_NODE_ATTR_KEYS } from '../../../../constants/body';
+import { DEFAULT_PAGE_MARGIN_CONFIG } from '../../../../constants/pageMargins';
+import { pageSides } from '../../../../constants/pageSides';
 import { MarginConfig, MultiAxisSide, PageSide } from '../../../../types/page';
+import { getPaginationExtensionOptions } from '../../../options';
+import { getPageRegionAttributeByPageNum } from '../../../pageRegion/getAttributes';
 import { setPageNodePosSideConfig } from '../../../setSideConfig';
 import { px } from '../../../units';
-import { getBodyNodeMargins } from '../body';
-import { getPageRegionAttributeByPageNum } from '../../../pageRegion/getAttributes';
-import { getPaginationExtensionOptions } from '../../../options';
+import { mmToPx } from '../../../window';
 import { setPageNodeAttribute } from '../../page/attributes/setPageAttributes';
 import { isPageNode } from '../../page/page';
-import { pageSides } from '../../../../constants/pageSides';
-import { DEFAULT_PAGE_MARGIN_CONFIG } from '../../../../constants/pageMargins';
-import { mmToPx } from '../../../window';
+import { getBodyNodeMargins } from '../body';
 
 /**
  * Checks if a (single) margin is valid.

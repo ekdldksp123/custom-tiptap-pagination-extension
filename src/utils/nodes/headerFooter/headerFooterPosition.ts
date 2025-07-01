@@ -5,9 +5,10 @@
  */
 
 import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
-import { getParentNodePosOfType } from '../node';
+
 import { HEADER_FOOTER_NODE_NAME } from '../../../constants/pageRegions';
 import { Nullable } from '../../../types/record';
+import { getParentNodePosOfType } from '../node';
 
 /**
  * Get the header or footer node (parent of the current node) position.

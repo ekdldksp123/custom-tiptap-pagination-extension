@@ -5,6 +5,7 @@
  */
 
 import { NodeType } from '@tiptap/pm/model';
+
 import { PageContentPixelDimensions, PageNodeAttributes } from './page';
 import { PageRegionNodeAttributesObject } from './pageRegions';
 import { Undefinable } from './record';

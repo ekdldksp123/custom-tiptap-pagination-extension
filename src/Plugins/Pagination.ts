@@ -1,5 +1,5 @@
-/* eslint-disable no-plusplus */
-/* eslint-disable import/no-extraneous-dependencies */
+ 
+ 
 /**
  * @file /src/Plugins/Pagination.ts
  * @name Pagination
@@ -7,15 +7,16 @@
  */
 
 import { Editor } from '@tiptap/core';
+import { Node } from '@tiptap/pm/model';
 import { Plugin, PluginKey, EditorState } from '@tiptap/pm/state';
 import { EditorView } from '@tiptap/pm/view';
-// eslint-disable-next-line import/no-cycle
-import { Node } from '@tiptap/pm/model';
-// eslint-disable-next-line import/no-cycle
+
+ 
+ 
+import { PaginationOptions } from '../PaginationExtension';
 import { buildPageView } from '../utils/buildPageView';
 import { isNodeEmpty } from '../utils/nodes/node';
 import { doesDocHavePageNodes } from '../utils/nodes/page/page';
-import { PaginationOptions } from '../PaginationExtension';
 
 interface PaginationPluginProps {
   editor: Editor;

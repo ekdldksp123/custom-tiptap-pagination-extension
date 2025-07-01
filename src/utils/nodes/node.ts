@@ -7,8 +7,9 @@
 import { Node as PMNode, ResolvedPos, TagParseRule } from '@tiptap/pm/model';
 import { Transaction } from '@tiptap/pm/state';
 import { EditorView } from '@tiptap/pm/view';
-import { parseHTMLNodeGetAttrs } from '../attributes/getAttributes';
+
 import { Nullable, Undefinable } from '../../types/record';
+import { parseHTMLNodeGetAttrs } from '../attributes/getAttributes';
 
 /**
  * Get the type of the node at the specified position.
@@ -150,5 +151,5 @@ export const parseHTMLNode = (baseElement: string, nodeTagAttribute: string, pre
 export const isAtomNode = (view: EditorView, node: Node): boolean => {
   const pos = view.posAtDOM(node, 0);
   const pmNode = view.state.doc.nodeAt(pos);
-  return !!(pmNode && pmNode.type.spec.atom);
+  return !!(pmNode?.type.spec.atom);
 };
