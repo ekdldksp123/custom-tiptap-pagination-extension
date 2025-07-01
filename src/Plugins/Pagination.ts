@@ -124,7 +124,6 @@ const PaginationPlugin = ({ editor, options }: PaginationPluginProps) => new Plu
           }
         };
 
-        // TODO QA때 정확하게 수치 다시 정하기
         if (isUserInput) {
           // Adjust delay based on change size
           let delay = 100; // Default delay for small changes

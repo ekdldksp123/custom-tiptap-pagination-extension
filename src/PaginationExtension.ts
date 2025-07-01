@@ -38,6 +38,7 @@ import {
 import {
   setDocumentSideConfig, setDocumentSideValue, setPageSideConfig, setPageSideValue,
 } from './utils/setSideConfig';
+import { convertToOriginalHTML } from './utils/convert';
 
 export interface PaginationOptions {
   /**
@@ -288,7 +289,6 @@ const PaginationExtension = Extension.create<PaginationOptions>({
       useDeviceThemeForPaperColour: false,
       defaultPaperOrientation: DEFAULT_PAPER_ORIENTATION,
       defaultMarginConfig: DEFAULT_PAGE_MARGIN_CONFIG,
-      //   defaultMarginName: DEFAULT_PAGE_MARGIN_NAME,
       defaultPageBorders: DEFAULT_PAGE_BORDER_CONFIG,
       pageAmendmentOptions: DEFAULT_PAGE_AMENDMENT_CONFIG,
     };
@@ -296,7 +296,43 @@ const PaginationExtension = Extension.create<PaginationOptions>({
 
   onCreate() {
     this.editor.commands.checkPaperSizes();
+
+    // getHTML() 메서드 오버라이드
+    const originalGetHTML = this.editor.getHTML.bind(this.editor);
+
+    // 최적화 관련 변수들
+    let lastHTML: string | null = null;
+    let lastResult: string | null = null;
+    let lastCallTime = 0;
+    const DEBOUNCE_MS = 16; // 60fps와 유사한 간격
+
+    this.editor.getHTML = () => {
+      const html = originalGetHTML();
+      const now = Date.now();
+
+      // 빠른 해시 비교
+      if (lastHTML === html && lastResult !== null) {
+        return lastResult;
+      }
+
+      // 디바운싱 체크
+      if (now - lastCallTime < DEBOUNCE_MS && lastResult !== null) {
+        return lastResult;
+      }
+
+      // 실제 변환 수행
+      const originalHTML = convertToOriginalHTML(html);
+
+      // 캐시 업데이트
+      lastHTML = html;
+      lastResult = originalHTML;
+      lastCallTime = now;
+
+      return originalHTML;
+    };
   },
+
+  // HTML에서 page/body 구조를 제거하여 원본 HTML로 변환
 
   addProseMirrorPlugins() {
     const { editor, options } = this;
