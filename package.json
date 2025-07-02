@@ -1,6 +1,6 @@
 {
-    "name": "inline-extension-pagination",
-    "version": "0.0.0",
+    "name": "@acalab-web/inline-extension-pagination",
+    "version": "0.1.0",
     "description": "Add pagination to your Tiptap editor",
     "keywords": [
         "tiptap",
@@ -25,7 +25,13 @@
         "dev": "npm run clean && rollup -c -w",
         "prepublishOnly": "npm run build",
         "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
-        "lint:fix": "eslint src --ext .js,.jsx,.ts,.tsx --fix"
+        "lint:fix": "eslint src --ext .js,.jsx,.ts,.tsx --fix",
+        "version": "changeset version",
+        "release": "changeset publish",
+        "changeset": "changeset",
+        "changeset:version": "changeset version",
+        "changeset:publish": "changeset publish",
+        "changeset:status": "changeset status"
     },
     "devDependencies": {
         "@changesets/cli": "^2.28.1",
@@ -42,5 +48,12 @@
     "peerDependencies": {
         "@tiptap/core": ">=2.11.5",
         "@tiptap/pm": ">=2.11.5"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/acalab-web/inline-extension-pagination.git"
     }
 }

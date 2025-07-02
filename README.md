@@ -8,10 +8,11 @@
 
 ---
 
-## Installation
+## Installation & Run
 
 ```bash
-npm install inline-extension-pagination
+npm install
+npm run dev
 ```
 
 ## Usage

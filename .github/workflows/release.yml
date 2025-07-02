@@ -1,0 +1,148 @@
+name: 🚀 Release & Publish
+
+on:
+  push:
+    branches:
+      - release
+  release:
+    types: [published]
+
+env:
+  REGISTRY_URL: https://npm.pkg.github.com
+
+jobs:
+  # changesets를 사용한 직접 버전 관리 및 배포
+  version-and-publish:
+    name: 📝 Version & Publish
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release'
+    permissions:
+      contents: write      # Git 작업 및 Release 생성
+      packages: write      # GitHub Packages 발행
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: ⚙️ Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.17"
+          registry-url: ${{ env.REGISTRY_URL }}
+          # .npmrc 파일이 필요할 때만 동적으로 생성
+      - name: 🔧 Create .npmrc for GitHub Packages (for private package)  
+        run: |
+          echo "//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}" > .npmrc
+          echo "@acalab-web:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "✅ .npmrc file created for GitHub Packages authentication"
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: 🧪 Run tests (if available)
+        run: npm test --if-present
+
+      - name: 🏗️ Build package
+        run: npm run build
+
+      - name: 🔍 Check for changesets
+        id: check_changesets
+        run: |
+          if [ -d ".changeset" ] && [ "$(ls -A .changeset | grep -v README.md | grep -v config.json)" ]; then
+            echo "has_changesets=true" >> $GITHUB_OUTPUT
+            echo "📝 Changesets found, proceeding with release..."
+          else
+            echo "has_changesets=false" >> $GITHUB_OUTPUT
+            echo "⚠️ No changesets found, skipping release..."
+          fi
+
+      - name: 🔄 Update version with changesets
+        if: steps.check_changesets.outputs.has_changesets == 'true'
+        run: |
+          echo "🔄 Updating package version..."
+          npm run changeset:version
+
+      - name: 📤 Publish to GitHub Packages
+        if: steps.check_changesets.outputs.has_changesets == 'true'
+        run: |
+          echo "📤 Publishing to GitHub Packages..."
+          npm run changeset:publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🏷️ Create Git tag and push changes
+        if: steps.check_changesets.outputs.has_changesets == 'true'
+        run: |
+          # Git 설정
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          
+          # 현재 버전 확인
+          NEW_VERSION=$(node -p "require('./package.json').version")
+          echo "📦 New version: v$NEW_VERSION"
+          
+          # 변경사항 커밋
+          if [[ -n $(git status --porcelain) ]]; then
+            git add .
+            git commit -m "chore: release v$NEW_VERSION"
+            
+            # 태그 생성
+            git tag "v$NEW_VERSION"
+            
+            # 푸시
+            git push origin release
+            git push origin "v$NEW_VERSION"
+            
+            echo "✅ Version v$NEW_VERSION released and tagged successfully!"
+          else
+            echo "⚠️ No changes to commit"
+          fi
+
+      - name: 📄 Get package version
+        if: steps.check_changesets.outputs.has_changesets == 'true'
+        id: get_version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: 🎉 Create GitHub Release
+        if: steps.check_changesets.outputs.has_changesets == 'true'
+        run: |
+          VERSION="${{ steps.get_version.outputs.version }}"
+          gh release create "v$VERSION" \
+            --title "Release v$VERSION" \
+            --notes "## 🚀 Release v$VERSION
+
+          새로운 버전이 GitHub Packages에 배포되었습니다.
+
+          ### 설치 방법
+          \`\`\`bash
+          npm install @acalab-web/inline-extension-pagination@$VERSION
+          \`\`\`
+
+          자세한 변경사항은 [CHANGELOG](./CHANGELOG.md)를 확인하세요." \
+            --latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # GitHub Release가 published 되었을 때 추가 작업 (선택사항)
+  post-release:
+    name: 📋 Post Release Tasks
+    runs-on: ubuntu-latest
+    if: github.event_name == 'release' && github.event.action == 'published'
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: 🎉 Release notification
+        run: |
+          echo "🎉 Successfully released ${{ github.event.release.tag_name }}"
+          echo "📦 Package: @acalab-web/inline-extension-pagination"
+          echo "🔗 Release URL: ${{ github.event.release.html_url }}" 
