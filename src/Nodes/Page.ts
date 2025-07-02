@@ -154,7 +154,6 @@ export const PageNode = Node.create<PageNodeOptions>({
 
         //여백 변경시 코너 마크 컨테이너의 top-left, top-right, bottom-left, bottom-right 업데이트
         updateCornerMarkPositions(defaultMarginConfig);
-        (cornerMarkContainer as HTMLElement).replaceChildren(...cornerMarks);
       };
 
       // 문서 업데이트 시 페이지 번호 재계산 - 최적화됨
@@ -200,8 +199,14 @@ export const PageNode = Node.create<PageNodeOptions>({
         contentDOM,
         destroy: () => {
           this.editor.off('update', onUpdate);
+          
+          // 안전한 리소스 정리
+          cornerMarks.forEach(mark => mark.remove());
+          cornerMarks.length = 0;
+
           if (cornerMarkContainer) {
             cornerMarkContainer.remove();
+            cornerMarkContainer = null;
           }
         },
       };

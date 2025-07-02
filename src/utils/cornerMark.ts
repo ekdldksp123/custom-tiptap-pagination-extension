@@ -1,4 +1,4 @@
-/* eslint-disable import/prefer-default-export */
+ 
 /**
  * @file /src/utils/cornerMark.ts
  * @name createCornerMark
@@ -7,11 +7,13 @@
 
 import { px } from './units';
 
+// px 기준
 export const MARKER_SIZE = 32;
 
 export const createCornerMark = (position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right', markSize = MARKER_SIZE): HTMLDivElement => {
   const markSizePx = px(markSize);
 
+  // eslint-disable-next-line no-undef
   const mark = document.createElement('div');
   mark.style.position = 'absolute';
   mark.style.width = markSizePx;
