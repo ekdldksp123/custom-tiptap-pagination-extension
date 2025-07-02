@@ -1,23 +1,23 @@
- 
-
 export function convertToOriginalHTML(html: string): string {
-  // DOM 파서를 사용하여 처리
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
 
-  // 모든 page 노드 찾기
   const pageNodes = doc.querySelectorAll('[data-page]');
 
   pageNodes.forEach((pageNode) => {
-    // body 노드 찾기
     const bodyNode = pageNode.querySelector('[data-page-body]');
     if (bodyNode) {
-      // body의 innerHTML을 page 위치에 삽입
-       
-      pageNode.outerHTML = bodyNode.innerHTML;
+      // DocumentFragment를 사용하여 안전하게 HTML 파싱
+      const tempDiv = doc.createElement('div');
+      tempDiv.innerHTML = bodyNode.innerHTML;
+      
+      // 모든 자식 노드를 배열로 복사 (라이브 NodeList 문제 방지)
+      const childNodes = Array.from(tempDiv.childNodes);
+      
+      // pageNode를 childNodes로 교체
+      pageNode.replaceWith(...childNodes);
     }
   });
 
-  // body 태그의 innerHTML 반환 (html, head 태그 제거)
   return doc.body.innerHTML;
 }

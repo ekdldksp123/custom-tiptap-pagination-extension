@@ -1,5 +1,3 @@
- 
- 
 /**
  * @point body 스타일 관리하는 부분
  * @file /src/Nodes/Body.ts
@@ -22,6 +20,22 @@ import { px } from '../utils/units';
 const baseElement = 'div' as const;
 const bodyAttribute = 'data-page-body' as const;
 
+// HTML 속성을 계산하는 공통 함수
+const createBodyHTMLAttributes = (attrs: any) => {
+  return mergeAttributes(attrs, { [bodyAttribute]: true, class: BODY_NODE_NAME });
+};
+
+// DOM 요소에 속성을 적용하는 공통 함수
+const applyAttributesToDom = (dom: HTMLElement, attributes: Record<string, any>) => {
+  Object.entries(attributes).forEach(([key, value]) => {
+    if (key === 'class') {
+      dom.className = value as string;
+    } else {
+      dom.setAttribute(key, String(value));
+    }
+  });
+};
+
 export const BodyNode = Node.create({
   name: BODY_NODE_NAME,
   group: 'block',
@@ -38,7 +52,8 @@ export const BodyNode = Node.create({
   },
 
   renderHTML({ HTMLAttributes }) {
-    return [baseElement, mergeAttributes(HTMLAttributes, { [bodyAttribute]: true, class: BODY_NODE_NAME }), 0];
+    const htmlAttributes = createBodyHTMLAttributes(HTMLAttributes);
+    return [baseElement, htmlAttributes, 0];
   },
 
   addNodeView() {
@@ -51,18 +66,10 @@ export const BodyNode = Node.create({
         throw new Error(`Page node not found from body node at position ${pos}`);
       }
 
-      // renderHTML 로직을 직접 구현 (this.renderHTML 대신)
-      const htmlAttributes = mergeAttributes(node.attrs, { [bodyAttribute]: true, class: BODY_NODE_NAME });
+      // 공통 함수 사용
+      const htmlAttributes = createBodyHTMLAttributes(node.attrs);
       const dom = document.createElement(baseElement);
-
-      // htmlAttributes를 DOM에 적용
-      Object.entries(htmlAttributes).forEach(([key, value]) => {
-        if (key === 'class') {
-          dom.className = value as string;
-        } else {
-          dom.setAttribute(key, String(value));
-        }
-      });
+      applyAttributesToDom(dom, htmlAttributes);
 
       const { width, height } = calculateBodyDimensions(editor, pageNode, node);
       // 동적 스타일 적용
