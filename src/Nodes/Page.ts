@@ -117,13 +117,11 @@ export const PageNode = Node.create<PageNodeOptions>({
 
       // 코너 마크 렌더링
       const renderCornerMark = () => {
-        console.log('🔥 renderCornerMark');
         const bodyNode = getPageRegionNode(node, 'body');
         if (!bodyNode) {
           console.warn('Body node not found in page');
           return;
         }
-        console.log('🔥 cornerMarkContainer', cornerMarkContainer);
         const { defaultMarginConfig } = getPaginationExtensionOptions(this.editor);
         // 컨테이너 생성 (최초 한 번만)
         if (cornerMarkContainer === null) {
@@ -154,7 +152,6 @@ export const PageNode = Node.create<PageNodeOptions>({
         } 
 
 
-        console.log('🔥 updateCornerMarkPositions margins', defaultMarginConfig);
         //여백 변경시 코너 마크 컨테이너의 top-left, top-right, bottom-left, bottom-right 업데이트
         updateCornerMarkPositions(defaultMarginConfig);
         (cornerMarkContainer as HTMLElement).replaceChildren(...cornerMarks);
