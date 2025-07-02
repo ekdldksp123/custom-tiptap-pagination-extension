@@ -5,13 +5,15 @@
  */
 
 import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
-import { Nullable } from '../../../types/record';
-import { isBodyNode } from './body';
+
 import { BODY_NODE_NAME } from '../../../constants/body';
+import { NullableNodePos } from '../../../types/node';
+import { Nullable } from '../../../types/record';
+import { getPageRegionNodeAndPos } from '../../pageRegion/getAttributes';
 import { getParentNodePosOfType } from '../node';
 import { getPageAfterPos, getPageBeforePos } from '../page/pagePosition';
-import { NullableNodePos } from '../../../types/node';
-import { getPageRegionNodeAndPos } from '../../pageRegion/getAttributes';
+
+import { isBodyNode } from './body';
 
 /**
  * Get the body node (parent of the current node) position.

@@ -5,8 +5,10 @@
  */
 
 import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
-import { Nullable } from '../../types/record';
+
 import { NullableNodePos } from '../../types/node';
+import { Nullable } from '../../types/record';
+
 import { getParentNodePosOfType } from './node';
 
 /**

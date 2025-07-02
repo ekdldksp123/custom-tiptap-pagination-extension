@@ -4,23 +4,26 @@
  * @description Utility functions for paper sizes.
  */
 
-import { Transaction } from '@tiptap/pm/state';
 import { Dispatch, Editor } from '@tiptap/core';
 import { Node as PMNode } from '@tiptap/pm/model';
-import { DEFAULT_PAPER_SIZE, paperDimensions } from '../../../../constants/paperSize';
+import { Transaction } from '@tiptap/pm/state';
+
 import { PAGE_NODE_ATTR_KEYS } from '../../../../constants/page';
 import { DEFAULT_PAPER_ORIENTATION } from '../../../../constants/paperOrientation';
-import { PaperOrientation, PaperDimensions, PaperSize } from '../../../../types/paper';
+import { DEFAULT_PAPER_SIZE, paperDimensions } from '../../../../constants/paperSize';
+import { BodyNodeAttributes } from '../../../../types/body';
 import { PageNodeAttributes, PageContentPixelDimensions } from '../../../../types/page';
+import { PaperOrientation, PaperDimensions, PaperSize } from '../../../../types/paper';
 import { Nullable } from '../../../../types/record';
+import { nodeHasAttribute } from '../../../attributes/getAttributes';
+import { getPaginationExtensionOptions } from '../../../options';
+import { mmToPx } from '../../../window';
 import { isPageNode } from '../page';
 import { getPageAttributeByPageNum } from '../pageNumber';
-import { mmToPx } from '../../../window';
-import { nodeHasAttribute } from '../../../attributes/getAttributes';
-import { setPageNodeAttribute } from './setPageAttributes';
+
 import { getPageNodePaperOrientation } from './paperOrientation';
-import { BodyNodeAttributes } from '../../../../types/body';
-import { getPaginationExtensionOptions } from '../../../options';
+import { setPageNodeAttribute } from './setPageAttributes';
+
 
 /**
  * Check if the given paper size is valid.

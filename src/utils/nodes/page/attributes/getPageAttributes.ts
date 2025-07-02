@@ -4,31 +4,33 @@
  * @description Utility functions for getting page attributes.
  */
 
-import { EditorState } from '@tiptap/pm/state';
-import { Node as PMNode } from '@tiptap/pm/model';
 import { Editor } from '@tiptap/core';
-import { PageNodeAttributes } from '../../../../types/page';
-import {
-  calculatePageContentPixelDimensions as calculateBodyPixelDimensions,
-  getPageNodePaperSize,
-  getPageNumPaperSize,
-} from './paperSize';
-import { getPageNodePaperColour, getPageNumPaperColour } from './paperColour';
-import { getPageNodePaperOrientation, getPageNumPaperOrientation } from './paperOrientation';
-import { getPageNodePageBorders, getPageNumPageBorders } from './pageBorders';
-import { DEFAULT_PAPER_SIZE } from '../../../../constants/paperSize';
-import { DEFAULT_PAPER_ORIENTATION } from '../../../../constants/paperOrientation';
-import { DEFAULT_PAPER_COLOUR } from '../../../../constants/paperColours';
+import { Node as PMNode } from '@tiptap/pm/model';
+import { EditorState } from '@tiptap/pm/state';
+
+import { BODY_DEFAULT_ATTRIBUTES } from '../../../../constants/body';
 import { DEFAULT_PAGE_BORDER_CONFIG } from '../../../../constants/pageBorders';
+import { FOOTER_DEFAULT_ATTRIBUTES, HEADER_DEFAULT_ATTRIBUTES } from '../../../../constants/pageRegions';
+import { DEFAULT_PAPER_COLOUR } from '../../../../constants/paperColours';
+import { DEFAULT_PAPER_ORIENTATION } from '../../../../constants/paperOrientation';
+import { DEFAULT_PAPER_SIZE } from '../../../../constants/paperSize';
+import { PageNodeAttributes } from '../../../../types/page';
+
 import { PageRegionNodeAttributesObject } from '../../../../types/pageRegions';
 import { doesDocHavePageNodes } from '../page';
-import { FOOTER_DEFAULT_ATTRIBUTES, HEADER_DEFAULT_ATTRIBUTES } from '../../../../constants/pageRegions';
-import { BODY_DEFAULT_ATTRIBUTES } from '../../../../constants/body';
 import { getFooterNodeAttributes, getHeaderNodeAttributes } from '../../headerFooter/headerFooter';
 import { getBodyNodeAttributes } from '../../body/body';
 import { getPageRegionNode } from '../../../pageRegion/getAttributes';
 import { PaginationNodeAttributes } from '../../../../types/pagination';
 import { getPageNodeByPageNum } from '../pageNumber';
+import { getPageNodePageBorders, getPageNumPageBorders } from './pageBorders';
+import { getPageNodePaperColour, getPageNumPaperColour } from './paperColour';
+import { getPageNodePaperOrientation, getPageNumPaperOrientation } from './paperOrientation';
+import {
+  calculatePageContentPixelDimensions as calculateBodyPixelDimensions,
+  getPageNodePaperSize,
+  getPageNumPaperSize,
+} from './paperSize';
 
 /**
  * Retrieves the page node attributes from the editor state.

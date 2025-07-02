@@ -7,13 +7,15 @@
 import {
   NodeType, Node as PMNode, ResolvedPos, Schema,
 } from '@tiptap/pm/model';
-import { PAGE_NODE_NAME } from '../constants/page';
+
 import { BODY_NODE_NAME } from '../constants/body';
+import { PAGE_NODE_NAME } from '../constants/page';
 import { HEADER_FOOTER_NODE_NAME } from '../constants/pageRegions';
 import { PaginationNodeTypes } from '../types/pagination';
+
 import { getStartOfBodyPosition, getEndOfBodyPosition } from './nodes/body/bodyPosition';
-import { getEndOfParagraphPosition, getStartOfParagraphPosition } from './nodes/paragraph';
 import { getStartOfPageAmendmentPosition, getEndOfPageAmendmentPosition } from './nodes/headerFooter/headerFooterPosition';
+import { getEndOfParagraphPosition, getStartOfParagraphPosition } from './nodes/paragraph';
 
 /**
  * Get the start of the page amendment and paragraph positions.

@@ -6,10 +6,11 @@
 
 import { Node as PMNode } from '@tiptap/pm/model';
 import { Transaction } from '@tiptap/pm/state';
-import { isPageNode } from '../page';
-import { isBodyNode } from '../../body/body';
-import { getPageRegionNodeAndPos } from '../../../pageRegion/getAttributes';
+
 import { setNodeAttribute, setNodesTypeAttribute } from '../../../attributes/setAttributes';
+import { getPageRegionNodeAndPos } from '../../../pageRegion/getAttributes';
+import { isBodyNode } from '../../body/body';
+import { isPageNode } from '../page';
 
 /**
  * Set a page node attribute to the given value for all page nodes in the document.

@@ -4,8 +4,34 @@
  * @description Custom plugin for handling keymaps for page navigation.
  */
 
-import { keymap } from '@tiptap/pm/keymap';
 import { isNodeEmpty } from '@tiptap/core';
+import { keymap } from '@tiptap/pm/keymap';
+
+import {
+  isPosAtStartOfDocumentBody, isPosAtEndOfBody, isPosAtFirstChildOfBody, isPosAtLastChildOfBody, isPosAtStartOfBody,
+} from '../utils/nodes/body/bodyCondition';
+import {
+  isPosAtEndOfPageAmendment,
+  isPosAtFirstChildOfPageAmendment,
+  isPosAtLastChildOfPageAmendment,
+  isPosAtStartOfPageAmendment,
+} from '../utils/nodes/headerFooter/headerFooterCondition';
+import { appendAndReplaceNode, deleteNode } from '../utils/nodes/node';
+import { isPageNode } from '../utils/nodes/page/page';
+import { getPageNodeAndPosition } from '../utils/nodes/page/pagePosition';
+import {
+  getFirstParagraphInNextPageBodyAfterPos,
+  getLastParagraphInPreviousPageBodyBeforePos,
+  getOffsetForDistanceInLine,
+  getParagraphLineInfo,
+  getParagraphNodeAndPosition,
+  isAtStartOrEndOfParagraph,
+  isParagraphNode,
+  isPosAtFirstLineOfParagraph,
+  isPosAtLastLineOfParagraph,
+  isPositionWithinParagraph,
+} from '../utils/nodes/paragraph';
+import { isTextNode } from '../utils/nodes/text';
 import {
   getResolvedPosition,
   isHighlighting,
@@ -19,32 +45,6 @@ import {
   setSelectionToParagraph,
   setSelectionToStartOfParagraph,
 } from '../utils/selection';
-
-import {
-  getFirstParagraphInNextPageBodyAfterPos,
-  getLastParagraphInPreviousPageBodyBeforePos,
-  getOffsetForDistanceInLine,
-  getParagraphLineInfo,
-  getParagraphNodeAndPosition,
-  isAtStartOrEndOfParagraph,
-  isParagraphNode,
-  isPosAtFirstLineOfParagraph,
-  isPosAtLastLineOfParagraph,
-  isPositionWithinParagraph,
-} from '../utils/nodes/paragraph';
-import { appendAndReplaceNode, deleteNode } from '../utils/nodes/node';
-import { isPageNode } from '../utils/nodes/page/page';
-import {
-  isPosAtStartOfDocumentBody, isPosAtEndOfBody, isPosAtFirstChildOfBody, isPosAtLastChildOfBody, isPosAtStartOfBody,
-} from '../utils/nodes/body/bodyCondition';
-import { getPageNodeAndPosition } from '../utils/nodes/page/pagePosition';
-import { isTextNode } from '../utils/nodes/text';
-import {
-  isPosAtEndOfPageAmendment,
-  isPosAtFirstChildOfPageAmendment,
-  isPosAtLastChildOfPageAmendment,
-  isPosAtStartOfPageAmendment,
-} from '../utils/nodes/headerFooter/headerFooterCondition';
 
 const KeymapPlugin = keymap({
   ArrowLeft: (state, dispatch) => {

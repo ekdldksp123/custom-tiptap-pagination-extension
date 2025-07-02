@@ -6,12 +6,13 @@
 
 import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
 import { EditorState } from '@tiptap/pm/state';
+
+import { BODY_NODE_NAME } from '../../../constants/body';
 import { PAGE_NODE_NAME } from '../../../constants/page';
+import { HEADER_FOOTER_NODE_NAME } from '../../../constants/pageRegions';
 import { NodePosArray, NullableNodePos } from '../../../types/node';
 import { Nullable } from '../../../types/record';
 import { getParentNodePosOfType } from '../node';
-import { BODY_NODE_NAME } from '../../../constants/body';
-import { HEADER_FOOTER_NODE_NAME } from '../../../constants/pageRegions';
 
 /**
  * Check if the given node is a page node.

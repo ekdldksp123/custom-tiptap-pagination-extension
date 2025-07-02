@@ -1,17 +1,18 @@
-/* eslint-disable import/no-extraneous-dependencies */
+ 
 /**
  * @file /src/utils/pageRegion/Dimensions.ts
  * @name Dimensions
  * @description Utility functions for body dimensions.
  */
 
-import { Node as PMNode } from '@tiptap/pm/model';
 import { Editor } from '@tiptap/core';
-import { PaperDimensions } from '../../types/paper';
-import { getPaperDimensionsFromPageNode } from '../nodes/page/attributes/paperSize';
-import { getHeaderFooterNodeHeight, getHeaderFooterNodeXMargins } from '../nodes/headerFooter/headerFooter';
+import { Node as PMNode } from '@tiptap/pm/model';
+
 import { HEADER_FOOTER_DEFAULT_ATTRIBUTES } from '../../constants/pageRegions';
+import { PaperDimensions } from '../../types/paper';
 import { getBodyNodeMargins } from '../nodes/body/body';
+import { getHeaderFooterNodeHeight, getHeaderFooterNodeXMargins } from '../nodes/headerFooter/headerFooter';
+import { getPaperDimensionsFromPageNode } from '../nodes/page/attributes/paperSize';
 import { getPaginationExtensionOptions } from '../options';
 import { mmToPx } from '../window';
 

@@ -5,14 +5,16 @@
  */
 
 import { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
-import { isPosAtEndOfDocument, isPosAtStartOfDocument } from '../document';
-import { isPositionWithinParagraph } from '../paragraph';
+
 import { getStartOfBodyAndParagraphPosition, getEndOfBodyAndParagraphPosition } from '../../pagination';
 import { isAtEndOfNode, isAtStartOfNode } from '../../positionCondition';
+import { isPosAtEndOfDocument, isPosAtStartOfDocument } from '../document';
 import { getPageChildNodePosFromPosition } from '../page/page';
-import { isBodyNode } from './body';
 import { getPageNumber } from '../page/pageNumber';
 import { getLastPageNum } from '../page/pageRange';
+import { isPositionWithinParagraph } from '../paragraph';
+
+import { isBodyNode } from './body';
 
 /**
  * Check if the given position is within the body.

@@ -1,41 +1,43 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable import/no-extraneous-dependencies */
-/* eslint-disable import/prefer-default-export */
+ 
+ 
+ 
 /* eslint-disable no-console */
-/* eslint-disable consistent-return */
-/* eslint-disable no-plusplus */
+ 
+ 
 /**
  * @file /src/utils/buildPageView.ts
  * @name BuildPageView
  * @description Utility functions for building the page view.
  */
 
+import { Editor } from '@tiptap/core';
 import { NodeType, Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
 import { Transaction } from '@tiptap/pm/state';
 import { EditorView } from '@tiptap/pm/view';
-import { Editor } from '@tiptap/core';
-// eslint-disable-next-line import/no-cycle
-import { PaginationOptions } from '../PaginationExtension';
+
+ 
 import { MIN_PARAGRAPH_HEIGHT } from '../constants/pagination';
-import { NodePosArray } from '../types/node';
+import { PaginationOptions } from '../PaginationExtension';
 import { CursorMap } from '../types/cursor';
-import { Nullable, Undefinable } from '../types/record';
+import { NodePosArray } from '../types/node';
 import { MarginConfig } from '../types/page';
+import { HeaderFooter, HeaderFooterNodeAttributes } from '../types/pageRegions';
+import { Nullable, Undefinable } from '../types/record';
+
+import { inRange } from './math';
+import { isBodyNode } from './nodes/body/body';
+import { isHeaderFooterNode } from './nodes/headerFooter/headerFooter';
+import { getMaybeNodeSize } from './nodes/node';
+import { getPaginationNodeAttributes } from './nodes/page/attributes/getPageAttributes';
+import { isPageNode } from './nodes/page/page';
+import { isPageNumInRange } from './nodes/page/pageRange';
+import { isParagraphNode } from './nodes/paragraph';
+import { isTextNode } from './nodes/text';
+import { getPageRegionNode } from './pageRegion/getAttributes';
+import { getPaginationNodeTypes } from './pagination';
 import {
   moveToNearestValidCursorPosition, moveToThisTextBlock, setSelection, setSelectionAtEndOfDocument,
 } from './selection';
-import { inRange } from './math';
-import { getPaginationNodeAttributes } from './nodes/page/attributes/getPageAttributes';
-import { isParagraphNode } from './nodes/paragraph';
-import { isTextNode } from './nodes/text';
-import { getPaginationNodeTypes } from './pagination';
-import { isPageNumInRange } from './nodes/page/pageRange';
-import { HeaderFooter, HeaderFooterNodeAttributes } from '../types/pageRegions';
-import { getPageRegionNode } from './pageRegion/getAttributes';
-import { getMaybeNodeSize } from './nodes/node';
-import { isPageNode } from './nodes/page/page';
-import { isHeaderFooterNode } from './nodes/headerFooter/headerFooter';
-import { isBodyNode } from './nodes/body/body';
 import { mmToPx } from './window';
 
 /**
@@ -65,7 +67,7 @@ export const buildPageView = (editor: Editor, view: EditorView, options: Paginat
 
     // 스키마 검증
     const { schema } = state;
-    if (!schema || !schema.nodes.page || !schema.nodes.body) {
+    if (!schema?.nodes.page || !schema.nodes.body) {
       console.warn('buildPageView: 필요한 노드 타입이 스키마에 없습니다');
       return;
     }

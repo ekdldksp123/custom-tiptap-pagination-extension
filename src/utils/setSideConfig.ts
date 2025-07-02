@@ -4,15 +4,17 @@
  * @description Utility functions for setting side configuration (e.g. margins, borders) for page nodes.
  */
 
+import { Dispatch } from '@tiptap/core';
 import { Node as PMNode } from '@tiptap/pm/model';
 import { Transaction } from '@tiptap/pm/state';
-import { Dispatch } from '@tiptap/core';
+
 import { pageSides } from '../constants/pageSides';
+import { NodePos } from '../types/node';
 import { PageSide, MultiSide, MultiAxisSide } from '../types/page';
 import { Nullable } from '../types/record';
-import { isPageNode } from './nodes/page/page';
+
 import { setPageNodeAttribute } from './nodes/page/attributes/setPageAttributes';
-import { NodePos } from '../types/node';
+import { isPageNode } from './nodes/page/page';
 import { getPageNodePosByPageNum } from './nodes/page/pageNumber';
 
 type SideConfig<V> = { [key in PageSide]: V };

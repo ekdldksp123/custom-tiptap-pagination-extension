@@ -5,36 +5,37 @@
  */
 
 import { Extension } from '@tiptap/core';
-import { DEFAULT_PAPER_SIZE } from './constants/paperSize';
-import { DEFAULT_PAPER_COLOUR } from './constants/paperColours';
-import { DEFAULT_PAGE_MARGIN_CONFIG, getMarginConfig } from './constants/pageMargins';
-import { DEFAULT_PAPER_ORIENTATION } from './constants/paperOrientation';
-import { PAGE_NODE_ATTR_KEYS } from './constants/page';
-import { PAGINATION_EXTENSION_NAME } from './constants/pagination';
-import { DEFAULT_PAGE_BORDER_CONFIG } from './constants/pageBorders';
-import { DEFAULT_PAGE_AMENDMENT_CONFIG } from './constants/pageAmendment';
+
 import { BODY_NODE_ATTR_KEYS } from './constants/body';
-import { PaperOrientation, PaperSize } from './types/paper';
-import { PageAmendmentOptions } from './types/pageAmendment';
+import { PAGE_NODE_ATTR_KEYS } from './constants/page';
+import { DEFAULT_PAGE_AMENDMENT_CONFIG } from './constants/pageAmendment';
+import { DEFAULT_PAGE_BORDER_CONFIG } from './constants/pageBorders';
+import { DEFAULT_PAGE_MARGIN_CONFIG, getMarginConfig } from './constants/pageMargins';
+import { PAGINATION_EXTENSION_NAME } from './constants/pagination';
+import { DEFAULT_PAPER_COLOUR } from './constants/paperColours';
+import { DEFAULT_PAPER_ORIENTATION } from './constants/paperOrientation';
+import { DEFAULT_PAPER_SIZE } from './constants/paperSize';
+import KeymapPlugin from './Plugins/Keymap';
+import PaginationPlugin from './Plugins/Pagination';
 import {
   BorderConfig, MultiSide, MarginConfig,
 } from './types/page';
-import KeymapPlugin from './Plugins/Keymap';
-import PaginationPlugin from './Plugins/Pagination';
-import { isPageNode } from './utils/nodes/page/page';
-import { getPageNodePosByPageNum } from './utils/nodes/page/pageNumber';
-import {
-  isValidPaperSize, pageNodeHasPageSize, setPageNodePosPaperSize, setPagePaperSize,
-} from './utils/nodes/page/attributes/paperSize';
-import { getDefaultPaperColour, setPageNodePosPaperColour } from './utils/nodes/page/attributes/paperColour';
-import { setBodyNodesAttribute, setPageNodesAttribute } from './utils/nodes/page/attributes/setPageAttributes';
-import { setPageNodePosPaperOrientation } from './utils/nodes/page/attributes/paperOrientation';
+import { PageAmendmentOptions } from './types/pageAmendment';
+import { PaperOrientation, PaperSize } from './types/paper';
 import {
   isMarginValid, isValidPageMargins, setBodyNodePosPageMargins, updateBodyMargin,
 } from './utils/nodes/body/attributes/pageMargins';
 import {
   isBorderValid, isValidPageBorders, setPageNodePosPageBorders, updatePageBorder,
 } from './utils/nodes/page/attributes/pageBorders';
+import { getDefaultPaperColour, setPageNodePosPaperColour } from './utils/nodes/page/attributes/paperColour';
+import { setPageNodePosPaperOrientation } from './utils/nodes/page/attributes/paperOrientation';
+import {
+  isValidPaperSize, pageNodeHasPageSize, setPageNodePosPaperSize, setPagePaperSize,
+} from './utils/nodes/page/attributes/paperSize';
+import { setBodyNodesAttribute, setPageNodesAttribute } from './utils/nodes/page/attributes/setPageAttributes';
+import { isPageNode } from './utils/nodes/page/page';
+import { getPageNodePosByPageNum } from './utils/nodes/page/pageNumber';
 import {
   setDocumentSideConfig, setDocumentSideValue, setPageSideConfig, setPageSideValue,
 } from './utils/setSideConfig';
@@ -288,7 +289,6 @@ const PaginationExtension = Extension.create<PaginationOptions>({
       useDeviceThemeForPaperColour: false,
       defaultPaperOrientation: DEFAULT_PAPER_ORIENTATION,
       defaultMarginConfig: DEFAULT_PAGE_MARGIN_CONFIG,
-      //   defaultMarginName: DEFAULT_PAGE_MARGIN_NAME,
       defaultPageBorders: DEFAULT_PAGE_BORDER_CONFIG,
       pageAmendmentOptions: DEFAULT_PAGE_AMENDMENT_CONFIG,
     };
@@ -297,6 +297,8 @@ const PaginationExtension = Extension.create<PaginationOptions>({
   onCreate() {
     this.editor.commands.checkPaperSizes();
   },
+
+  // HTML에서 page/body 구조를 제거하여 원본 HTML로 변환
 
   addProseMirrorPlugins() {
     const { editor, options } = this;
@@ -428,27 +430,6 @@ const PaginationExtension = Extension.create<PaginationOptions>({
 
       setDocumentDefaultPageMargins:
                 () => ({ commands }) => commands.setDocumentPageMargins(getMarginConfig('basic')),
-
-      //   setDocumentDefaultMarginName:
-      //             (marginName: CommonMarginName) => ({ commands }) => {
-      //               // Update the extension options
-      //               this.options.defaultMarginName = marginName;
-
-      //               // Apply the new margin config to the entire document
-      //               return commands.updateDocumentMarginsByName(marginName);
-      //             },
-
-      //   updateDocumentMarginsByName:
-      //             (marginName: CommonMarginName) => ({ commands }) => {
-      //               const marginConfig = getMarginConfig(marginName);
-      //               return commands.setDocumentPageMargins(marginConfig);
-      //             },
-
-      //   getCurrentDefaultMarginName:
-      //             () => () => {
-      //               console.log('Current default margin name:', this.options.defaultMarginName);
-      //               return true;
-      //             },
 
       setPagePageMargins: setPageSideConfig(getPageNodePosByPageNum, setBodyNodePosPageMargins),
 

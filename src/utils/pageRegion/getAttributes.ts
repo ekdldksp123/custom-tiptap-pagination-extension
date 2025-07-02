@@ -6,12 +6,13 @@
 
 import { Node as PMNode } from '@tiptap/pm/model';
 import { EditorState } from '@tiptap/pm/state';
+
+import { NullableNodePos } from '../../types/node';
 import { PageRegion } from '../../types/pageRegions';
 import { Nullable } from '../../types/record';
-import { NullableNodePos } from '../../types/node';
-import { doesDocHavePageNodes } from '../nodes/page/page';
-import { getHeaderFooterNodeType, isHeaderFooterNode } from '../nodes/headerFooter/headerFooter';
 import { isBodyNode } from '../nodes/body/body';
+import { getHeaderFooterNodeType, isHeaderFooterNode } from '../nodes/headerFooter/headerFooter';
+import { doesDocHavePageNodes } from '../nodes/page/page';
 import { getPageNodeByPageNum } from '../nodes/page/pageNumber';
 import { isPageNumInRange, handleOutOfRangePageNum } from '../nodes/page/pageRange';
 

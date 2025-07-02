@@ -1,5 +1,5 @@
-/* eslint-disable import/no-extraneous-dependencies */
-/* eslint-disable import/prefer-default-export */
+ 
+ 
 /**
  * @file /src/Nodes/Page.ts
  * @name Page
@@ -10,17 +10,18 @@ import {
   Node, NodeViewRendererProps, mergeAttributes, Editor,
 } from '@tiptap/core';
 import { Transaction } from '@tiptap/pm/state';
-import { DEFAULT_PAPER_COLOUR } from '../constants/paperColours';
+
 import { PAGE_NODE_NAME, PAGE_ATTRIBUTES } from '../constants/page';
-import { getPaperDimensionsFromPageNode } from '../utils/nodes/page/attributes/paperSize';
-import { getPageNodePaperColour } from '../utils/nodes/page/attributes/paperColour';
-import { isPageNode } from '../utils/nodes/page/page';
-import { px } from '../utils/units';
-// import { calculateShorthandPageBorders, getPageNodePageBorders } from '../utils/nodes/page/attributes/pageBorders';
+import { DEFAULT_PAPER_COLOUR } from '../constants/paperColours';
+import { addNodeAttributes } from '../utils/attributes/addAttributes';
 import { constructChildOnlyClipboardPlugin } from '../utils/clipboard';
 import { parseHTMLNode } from '../utils/nodes/node';
-import { addNodeAttributes } from '../utils/attributes/addAttributes';
+import { getPageNodePaperColour } from '../utils/nodes/page/attributes/paperColour';
+import { getPaperDimensionsFromPageNode } from '../utils/nodes/page/attributes/paperSize';
+import { isPageNode } from '../utils/nodes/page/page';
 import { getPageNumber } from '../utils/nodes/page/pageNumber';
+import { px } from '../utils/units';
+// import { calculateShorthandPageBorders, getPageNodePageBorders } from '../utils/nodes/page/attributes/pageBorders';
 import { mmToPx } from '../utils/window';
 
 const baseElement = 'div' as const;

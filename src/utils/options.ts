@@ -5,10 +5,13 @@
  */
 
 import { Editor } from '@tiptap/core';
+
 import { PAGINATION_EXTENSION_NAME } from '../constants/pagination';
-import { findExtension } from './extension';
-import { Undefinable } from '../types/record';
 import { PaginationOptions } from '../PaginationExtension';
+import { Undefinable } from '../types/record';
+
+import { findExtension } from './extension';
+
 
 /**
  * Retrieves the options for a specified extension in the editor.
