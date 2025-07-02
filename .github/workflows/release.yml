@@ -17,9 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/release'
     permissions:
-      contents: write
-      packages: write
-      id-token: write
+      contents: write      # Git 작업 및 Release 생성
+      packages: write      # GitHub Packages 발행
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v4
@@ -32,6 +31,12 @@ jobs:
         with:
           node-version: "22.17"
           registry-url: ${{ env.REGISTRY_URL }}
+          # .npmrc 파일이 필요할 때만 동적으로 생성
+      - name: 🔧 Create .npmrc for GitHub Packages (for private package)  
+        run: |
+          echo "//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}" > .npmrc
+          echo "@acalab-web:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "✅ .npmrc file created for GitHub Packages authentication"
 
       - name: 📦 Install dependencies
         run: npm ci
