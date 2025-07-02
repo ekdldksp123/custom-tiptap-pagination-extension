@@ -22,7 +22,6 @@ import {
 } from './types/page';
 import { PageAmendmentOptions } from './types/pageAmendment';
 import { PaperOrientation, PaperSize } from './types/paper';
-import { convertToOriginalHTML } from './utils/convert';
 import {
   isMarginValid, isValidPageMargins, setBodyNodePosPageMargins, updateBodyMargin,
 } from './utils/nodes/body/attributes/pageMargins';
@@ -297,40 +296,6 @@ const PaginationExtension = Extension.create<PaginationOptions>({
 
   onCreate() {
     this.editor.commands.checkPaperSizes();
-
-    // getHTML() 메서드 오버라이드
-    const originalGetHTML = this.editor.getHTML.bind(this.editor);
-
-    // 최적화 관련 변수들
-    let lastHTML: string | null = null;
-    let lastResult: string | null = null;
-    let lastCallTime = 0;
-    const DEBOUNCE_MS = 16; // 60fps와 유사한 간격
-
-    this.editor.getHTML = () => {
-      const html = originalGetHTML();
-      const now = Date.now();
-
-      // 빠른 해시 비교
-      if (lastHTML === html && lastResult !== null) {
-        return lastResult;
-      }
-
-      // 디바운싱 체크
-      if (now - lastCallTime < DEBOUNCE_MS && lastResult !== null) {
-        return lastResult;
-      }
-
-      // 실제 변환 수행
-      const originalHTML = convertToOriginalHTML(html);
-
-      // 캐시 업데이트
-      lastHTML = html;
-      lastResult = originalHTML;
-      lastCallTime = now;
-
-      return originalHTML;
-    };
   },
 
   // HTML에서 page/body 구조를 제거하여 원본 HTML로 변환
@@ -465,27 +430,6 @@ const PaginationExtension = Extension.create<PaginationOptions>({
 
       setDocumentDefaultPageMargins:
                 () => ({ commands }) => commands.setDocumentPageMargins(getMarginConfig('basic')),
-
-      //   setDocumentDefaultMarginName:
-      //             (marginName: CommonMarginName) => ({ commands }) => {
-      //               // Update the extension options
-      //               this.options.defaultMarginName = marginName;
-
-      //               // Apply the new margin config to the entire document
-      //               return commands.updateDocumentMarginsByName(marginName);
-      //             },
-
-      //   updateDocumentMarginsByName:
-      //             (marginName: CommonMarginName) => ({ commands }) => {
-      //               const marginConfig = getMarginConfig(marginName);
-      //               return commands.setDocumentPageMargins(marginConfig);
-      //             },
-
-      //   getCurrentDefaultMarginName:
-      //             () => () => {
-      //               console.log('Current default margin name:', this.options.defaultMarginName);
-      //               return true;
-      //             },
 
       setPagePageMargins: setPageSideConfig(getPageNodePosByPageNum, setBodyNodePosPageMargins),
 

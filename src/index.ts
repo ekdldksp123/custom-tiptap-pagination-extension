@@ -46,6 +46,7 @@ export { getBodyNodeMargins } from './utils/nodes/body/body';
 export { doesDocHavePageNodes } from './utils/nodes/page/page';
 export { mmToPx, calculateWindowDPI, pxToMm } from './utils/window';
 export { pythagoreanTheorem } from './utils/math';
+export { convertToOriginalHTML } from './utils/convert';
 
 // === Exports ===
 export default PaginationExtension;
