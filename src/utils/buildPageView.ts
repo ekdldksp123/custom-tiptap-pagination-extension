@@ -33,6 +33,7 @@ import { isPageNode } from './nodes/page/page';
 import { isPageNumInRange } from './nodes/page/pageRange';
 import { isParagraphNode } from './nodes/paragraph';
 import { isTextNode } from './nodes/text';
+import { getPaginationExtensionOptions } from './options';
 import { getPageRegionNode } from './pageRegion/getAttributes';
 import { getPaginationNodeTypes } from './pagination';
 import {
@@ -513,3 +514,4 @@ const paginationUpdateCursorPosition = (tr: Transaction, newCursorPos: Nullable<
     setSelectionAtEndOfDocument(tr);
   }
 };
+

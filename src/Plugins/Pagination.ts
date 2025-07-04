@@ -28,11 +28,17 @@ interface PaginationPluginProps {
  * @param doc - 문서 노드
  * @returns {boolean} - 페이지네이션을 실행할지 여부
  */
-const shouldTriggerPagination = (doc: Node): boolean => {
+const shouldTriggerPagination = (doc: Node, hasPageNodes: boolean): boolean => {
   // 기본 페이지 구조가 있는지 확인
   if (!doc || doc.childCount === 0) {
     return false;
   }
+
+    // 🔥 새 문서 감지: 페이지 노드가 없는 경우 무조건 페이지 생성
+    if (!hasPageNodes) {
+      console.log('🔥 새 문서 감지: 페이지 구조가 없어서 자동 생성');
+      return true;
+    }
 
   // 문서의 텍스트 내용 길이 확인
   const textContent = doc.textContent || '';
@@ -78,7 +84,7 @@ const PaginationPlugin = ({ editor, options }: PaginationPluginProps) => new Plu
         if (!docChanged && hasPageNodes && !initialLoad) return;
 
         // 새로운 조건: 문서 내용이 충분한지 확인
-        if (!shouldTriggerPagination(doc)) {
+        if (!shouldTriggerPagination(doc, hasPageNodes)) {
         //   console.log('페이지네이션 스킵: 문서 내용이 충분하지 않음');
           return;
         }

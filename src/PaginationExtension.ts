@@ -304,13 +304,12 @@ const PaginationExtension = Extension.create<PaginationOptions>({
       pageBreakMode: 'on',
     };
   },
-
   onCreate() {
     this.editor.commands.checkPaperSizes();
   },
 
-  // HTML에서 page/body 구조를 제거하여 원본 HTML로 변환
 
+  // HTML에서 page/body 구조를 제거하여 원본 HTML로 변환
   addProseMirrorPlugins() {
     const { editor, options } = this;
     return [KeymapPlugin, PaginationPlugin({ editor, options })];
