@@ -279,7 +279,7 @@ const buildNewDocument = (
   changeType: string,
 ): { newDoc: PMNode; oldToNewPosMap: CursorMap } => {
   const { schema, doc } = editor.state;
-  const { pageAmendmentOptions } = options;
+  const { pageAmendmentOptions, pageBreakMode } = options;
   const {
     pageNodeType: pageType,
     headerFooterNodeType: headerFooterType,
@@ -345,14 +345,9 @@ const buildNewDocument = (
     const { node, pos: oldPos } = contentNodes[i];
     const nodeHeight = nodeHeights[i];
 
-    // Calculate the actual available height for content inside the body
-    // This needs to be recalculated for each page since bodyPixelDimensions can change
-    // const bodyMargins = pageRegionNodeAttributes.body.pageMargins;
-    // const bodyTopMarginPx = mmToPx(bodyMargins.top);
-    // const bodyBottomMarginPx = mmToPx(bodyMargins.bottom);
+     // pageBreakMode가 'off'이면 페이지 분할하지 않음
+     const shouldPaginate = pageBreakMode === 'on';
 
-    // The actual available height for content is reduced by the body's own margins
-    // because the body DOM element will have CSS margins applied
     const actualAvailableHeight = bodyPixelDimensions.bodyHeight;
 
     // Debug logging for pagination calculation - only for first page initially
@@ -363,7 +358,7 @@ const buildNewDocument = (
     }
 
     // Check if adding this node would exceed the actual available height
-    const isPageFull = currentHeight + nodeHeight > actualAvailableHeight;
+    const isPageFull = shouldPaginate && currentHeight + nodeHeight > actualAvailableHeight;
 
     if (isPageFull && currentPageContent.length > 0) {
       console.log(`${changeType} 🔥 페이지 분할: Node ${i}, 페이지 ${pageNum + 1} → ${pageNum + 2}`);

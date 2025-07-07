@@ -107,6 +107,8 @@ export interface PaginationOptions {
      * @example { enableHeader: true, enableFooter: false }
      */
   pageAmendmentOptions: PageAmendmentOptions;
+
+  pageBreakMode: 'on' | 'off';
 }
 
 declare module '@tiptap/core' {
@@ -275,6 +277,14 @@ declare module '@tiptap/core' {
              * @param value The value to set the border to
              */
       setPagePageBorder: (pageNum: number, border: MultiSide, value: number) => ReturnType;
+
+      /**
+       * Set the page break mode.
+       *
+       * @param pageBreakMode The page break mode
+       * @example editor.commands.setPageBreakMode("on") | editor.commands.setPageBreakMode("off")
+       */
+      setPageBreakMode: (pageBreakMode: 'on' | 'off') => ReturnType;
     };
   }
 }
@@ -291,6 +301,7 @@ const PaginationExtension = Extension.create<PaginationOptions>({
       defaultMarginConfig: DEFAULT_PAGE_MARGIN_CONFIG,
       defaultPageBorders: DEFAULT_PAGE_BORDER_CONFIG,
       pageAmendmentOptions: DEFAULT_PAGE_AMENDMENT_CONFIG,
+      pageBreakMode: 'on',
     };
   },
 
@@ -463,6 +474,19 @@ const PaginationExtension = Extension.create<PaginationOptions>({
                   tr,
                   dispatch,
                 }),
+
+      setPageBreakMode:
+      (mode: 'on' | 'off') => ({ tr, dispatch }) => {
+        this.options.pageBreakMode = mode;
+        // 현재 문서를 강제로 다시 페이지네이션하도록 트리거
+        // 빈 transaction으로 업데이트 이벤트 발생
+        if (dispatch) {
+          tr.setMeta('pageBreakMode-changed', true);
+          dispatch(tr);
+        }
+        
+        return true;
+      },
     };
   },
 });
