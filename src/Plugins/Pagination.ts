@@ -66,6 +66,7 @@ const PaginationPlugin = ({ editor, options }: PaginationPluginProps) => new Plu
   view() {
     let isPaginating = false;
     let paginationTimeout: NodeJS.Timeout | null = null;
+    let prevPageBreakMode: 'on' | 'off' = 'off';
 
     return {
       update(view: EditorView, prevState: EditorState) {
@@ -77,15 +78,29 @@ const PaginationPlugin = ({ editor, options }: PaginationPluginProps) => new Plu
 
         if (!pageType) return;
 
-        const docChanged = !doc.eq(prevState.doc);
-        const initialLoad = isNodeEmpty(prevState.doc) && !isNodeEmpty(doc);
+        const {pageBreakMode} = options;
+
+        // console.log('🔥 prevPagBreakMode', prevPageBreakMode);
+        // console.log('🔥 pageBreakMode', pageBreakMode);
+
+        const docChanged =  !doc.eq(prevState.doc);
+        const initialLoad =(prevPageBreakMode === 'off' && pageBreakMode === 'on') ? true: isNodeEmpty(prevState.doc) && !isNodeEmpty(doc);
         const hasPageNodes = doesDocHavePageNodes(state);
 
+        if(prevPageBreakMode !== pageBreakMode) {
+          prevPageBreakMode = pageBreakMode;
+        }
+
+        // console.log('🔥 hasPageNodes', hasPageNodes);
+        // console.log('🔥 initialLoad', initialLoad);
+        // console.log('🔥 docChanged', docChanged);
+
+        // docChanged가 false이고 hasPageNodes가 true이고 initialLoad가 false이면 페이지네이션 스킵
         if (!docChanged && hasPageNodes && !initialLoad) return;
 
         // 새로운 조건: 문서 내용이 충분한지 확인
         if (!shouldTriggerPagination(doc, hasPageNodes)) {
-        //   console.log('페이지네이션 스킵: 문서 내용이 충분하지 않음');
+          console.log('페이지네이션 스킵: 문서 내용이 충분하지 않음');
           return;
         }
 

@@ -479,7 +479,7 @@ const PaginationExtension = Extension.create<PaginationOptions>({
         if(this.options.pageBreakMode === mode) return false;
 
         this.options.pageBreakMode = mode;
-        this.editor.on('update', () => dispatch(tr));
+        dispatch(tr);
         return true;
       },
     };

@@ -354,6 +354,7 @@ const buildNewDocument = (
     if (i === 0) {
       console.log(`${changeType} === 페이지 ${pageNum + 1} 계산 ===`);
       console.log('actualAvailableHeight:', actualAvailableHeight);
+      console.log('shouldPaginate:', shouldPaginate);
       console.log('===============================');
     }
 
