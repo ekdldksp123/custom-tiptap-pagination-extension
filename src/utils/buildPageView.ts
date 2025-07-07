@@ -33,7 +33,6 @@ import { isPageNode } from './nodes/page/page';
 import { isPageNumInRange } from './nodes/page/pageRange';
 import { isParagraphNode } from './nodes/paragraph';
 import { isTextNode } from './nodes/text';
-import { getPaginationExtensionOptions } from './options';
 import { getPageRegionNode } from './pageRegion/getAttributes';
 import { getPaginationNodeTypes } from './pagination';
 import {
@@ -172,7 +171,7 @@ const collectContentNodes = (doc: PMNode): NodePosArray => {
  * @returns {MarginConfig} The margins of the element.
  */
 const calculateElementMargins = (element: HTMLElement): MarginConfig => {
-  const style = window.getComputedStyle(element);
+  const style = globalThis.window.getComputedStyle(element);
   return {
     top: parseFloat(style.marginTop),
     right: parseFloat(style.marginRight),

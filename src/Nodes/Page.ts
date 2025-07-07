@@ -94,7 +94,14 @@ export const PageNode = Node.create<PageNodeOptions>({
 
       const { width, height } = getPaperDimensionsFromPageNode(node);
       dom.style.width = px(mmToPx(width));
-      dom.style.height = px(mmToPx(height));
+      
+      // pageBreakMode가 'off'이면 fit-content, 아니면 기존 방식
+      const { pageBreakMode } = getPaginationExtensionOptions(this.editor);
+      if (pageBreakMode === 'off') {
+        dom.style.height = 'fit-content';
+      } else {
+        dom.style.height = px(mmToPx(height));
+      }
 
       // 페이지 번호 계산해서 data-set으로 저장
       let currentPageNumber = 1; // 캐시된 페이지 번호

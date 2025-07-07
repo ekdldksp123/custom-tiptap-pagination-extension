@@ -308,7 +308,6 @@ const PaginationExtension = Extension.create<PaginationOptions>({
     this.editor.commands.checkPaperSizes();
   },
 
-
   // HTML에서 page/body 구조를 제거하여 원본 HTML로 변환
   addProseMirrorPlugins() {
     const { editor, options } = this;
@@ -476,14 +475,11 @@ const PaginationExtension = Extension.create<PaginationOptions>({
 
       setPageBreakMode:
       (mode: 'on' | 'off') => ({ tr, dispatch }) => {
+        if (!dispatch) return false;
+        if(this.options.pageBreakMode === mode) return false;
+
         this.options.pageBreakMode = mode;
-        // 현재 문서를 강제로 다시 페이지네이션하도록 트리거
-        // 빈 transaction으로 업데이트 이벤트 발생
-        if (dispatch) {
-          tr.setMeta('pageBreakMode-changed', true);
-          dispatch(tr);
-        }
-        
+        this.editor.on('update', () => dispatch(tr));
         return true;
       },
     };
