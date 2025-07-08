@@ -85,6 +85,9 @@ export const PageNode = Node.create<PageNodeOptions>({
       bottomRight.style.bottom = px(mmToPx(margins.bottom)- MARKER_SIZE);
       bottomRight.style.right = px(mmToPx(margins.right)- MARKER_SIZE);
     };
+
+     // 디바운스 타이머 변수 추가
+     let updateTimer: NodeJS.Timeout | null = null;
     
     return (props: NodeViewRendererProps) => {
       const { node } = props;
@@ -124,6 +127,7 @@ export const PageNode = Node.create<PageNodeOptions>({
 
       // 코너 마크 렌더링
       const renderCornerMark = () => {
+        console.log('🔥 Page renderCornerMark');
         const bodyNode = getPageRegionNode(node, 'body');
         if (!bodyNode) {
           console.warn('Body node not found in page');
@@ -165,19 +169,29 @@ export const PageNode = Node.create<PageNodeOptions>({
 
       // 문서 업데이트 시 페이지 번호 재계산 - 최적화됨
       const onUpdate = (updateInfo: UpdateEventInfo) => {
+        // 기존 타이머가 있다면 클리어
+        if (updateTimer) {
+          clearTimeout(updateTimer);
+        }
+
         // 페이지네이션 관련 업데이트인지 확인
         const isPaginationUpdate = !!updateInfo.transaction?.getMeta('pagination');
+        console.log('🔥 Page isPaginationUpdate', isPaginationUpdate);
 
         if (isPaginationUpdate) {
           // 페이지네이션 중에는 즉시 업데이트하지 않고 지연
-          setTimeout(() => {
+          updateTimer = setTimeout(() => {
             updatePageNumber();
             renderCornerMark();
+            updateTimer = null;
           }, 100);
         } else {
           // 일반 사용자 입력에만 즉시 반응
-          updatePageNumber();
-          renderCornerMark();
+          updateTimer = setTimeout(() => {
+            updatePageNumber();
+            renderCornerMark();
+            updateTimer = null;
+          }, 300);
         }
       };
 
@@ -206,6 +220,12 @@ export const PageNode = Node.create<PageNodeOptions>({
         contentDOM,
         destroy: () => {
           this.editor.off('update', onUpdate);
+
+           // 디바운스 타이머 정리
+           if (updateTimer) {
+            clearTimeout(updateTimer);
+            updateTimer = null;
+          }
           
           // 안전한 리소스 정리
           cornerMarks.forEach(mark => mark.remove());
