@@ -65,26 +65,43 @@ export const PageNode = Node.create<PageNodeOptions>({
     let cornerMarks: HTMLDivElement[] = [];
    
     const updateCornerMarkPositions = (margins: MarginConfig) => {
-      if (cornerMarks.length !== 4) return;
+      
+      if (cornerMarks.length !== 4) {
+        return;
+      }
 
       const [topLeft, topRight, bottomLeft, bottomRight] = cornerMarks;
-
       // 좌상단
-      topLeft.style.top = px(mmToPx(margins.top)- MARKER_SIZE);
-      topLeft.style.left = px(mmToPx(margins.left)- MARKER_SIZE);
+      topLeft.style.top = px(mmToPx(margins.top) - MARKER_SIZE);
+      topLeft.style.left = px(mmToPx(margins.left) - MARKER_SIZE);
 
-      // 우상단
-      topRight.style.top = px(mmToPx(margins.top)- MARKER_SIZE);
-      topRight.style.right = px(mmToPx(margins.right)- MARKER_SIZE);
+      // 우상단  
+      topRight.style.top = px(mmToPx(margins.top) - MARKER_SIZE);
+      topRight.style.right = px(mmToPx(margins.right) - MARKER_SIZE);
 
       // 좌하단
-      bottomLeft.style.bottom = px(mmToPx(margins.bottom)- MARKER_SIZE);
-      bottomLeft.style.left = px(mmToPx(margins.left)- MARKER_SIZE);
+      bottomLeft.style.bottom = px(mmToPx(margins.bottom) - MARKER_SIZE);
+      bottomLeft.style.left = px(mmToPx(margins.left) - MARKER_SIZE);
 
       // 우하단
-      bottomRight.style.bottom = px(mmToPx(margins.bottom)- MARKER_SIZE);
-      bottomRight.style.right = px(mmToPx(margins.right)- MARKER_SIZE);
+      bottomRight.style.bottom = px(mmToPx(margins.bottom) - MARKER_SIZE);
+      bottomRight.style.right = px(mmToPx(margins.right) - MARKER_SIZE);
     };
+
+
+    // Page 노드의 실제 높이를 구해서 코너 마크 컨테이너의 높이를 동기화하는 함수
+    const syncCornerMarkContainerHeight = (dom: HTMLDivElement) => {
+      if (!cornerMarkContainer) return;
+      
+      // Page 노드의 실제 렌더링된 높이 구하기
+      const actualHeight = dom.offsetHeight;
+      console.log('🔥 Page actual height:', actualHeight);
+      
+      // 코너 마크 컨테이너의 높이를 Page 노드와 동일하게 설정
+      cornerMarkContainer.style.height = px(actualHeight);
+      console.log('🔥 Updated cornerMarkContainer height to:', cornerMarkContainer.style.height);
+    };
+
 
      // 디바운스 타이머 변수 추가
      let updateTimer: NodeJS.Timeout | null = null;
@@ -102,6 +119,7 @@ export const PageNode = Node.create<PageNodeOptions>({
       const { pageBreakMode } = getPaginationExtensionOptions(this.editor);
       if (pageBreakMode === 'off') {
         dom.style.height = 'fit-content';
+        dom.style.minHeight = px(mmToPx(height));
       } else {
         dom.style.height = px(mmToPx(height));
       }
@@ -127,13 +145,13 @@ export const PageNode = Node.create<PageNodeOptions>({
 
       // 코너 마크 렌더링
       const renderCornerMark = () => {
-        console.log('🔥 Page renderCornerMark');
         const bodyNode = getPageRegionNode(node, 'body');
         if (!bodyNode) {
-          console.warn('Body node not found in page');
           return;
         }
+        
         const { defaultMarginConfig } = getPaginationExtensionOptions(this.editor);
+       
         // 컨테이너 생성 (최초 한 번만)
         if (cornerMarkContainer === null) {
           cornerMarkContainer = document.createElement('div');
@@ -143,6 +161,7 @@ export const PageNode = Node.create<PageNodeOptions>({
           cornerMarkContainer.style.left = '0';
           cornerMarkContainer.style.width = dom.style.width;
           cornerMarkContainer.style.height = dom.style.height;
+          cornerMarkContainer.style.minHeight = dom.style.height;
           cornerMarkContainer.style.pointerEvents = 'none';
           cornerMarkContainer.style.zIndex = '5';
           
@@ -155,15 +174,20 @@ export const PageNode = Node.create<PageNodeOptions>({
           ];
 
           updateCornerMarkPositions(defaultMarginConfig);
+          
           // 컨테이너에 마크들 추가
-          cornerMarks.forEach(mark => (cornerMarkContainer as HTMLElement).appendChild(mark));
+          cornerMarks.forEach((mark, index) => {
+            (cornerMarkContainer as HTMLElement).appendChild(mark);
+          });
+          
           dom.appendChild(cornerMarkContainer);
           
           return;
         } 
 
+        syncCornerMarkContainerHeight(dom);
 
-        //여백 변경시 코너 마크 컨테이너의 top-left, top-right, bottom-left, bottom-right 업데이트
+        // 여백 변경시 코너 마크 컨테이너의 top-left, top-right, bottom-left, bottom-right 업데이트
         updateCornerMarkPositions(defaultMarginConfig);
       };
 
