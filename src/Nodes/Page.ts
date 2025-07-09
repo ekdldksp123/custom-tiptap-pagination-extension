@@ -13,19 +13,19 @@ import { Transaction } from '@tiptap/pm/state';
 
 import { PAGE_NODE_NAME, PAGE_ATTRIBUTES } from '../constants/page';
 import { DEFAULT_PAPER_COLOUR } from '../constants/paperColours';
+import { MarginConfig } from '../types/page';
 import { addNodeAttributes } from '../utils/attributes/addAttributes';
 import { constructChildOnlyClipboardPlugin } from '../utils/clipboard';
+import { createCornerMark, MARKER_SIZE } from '../utils/cornerMark';
 import { parseHTMLNode } from '../utils/nodes/node';
 import { getPageNodePaperColour } from '../utils/nodes/page/attributes/paperColour';
 import { getPaperDimensionsFromPageNode } from '../utils/nodes/page/attributes/paperSize';
 import { isPageNode } from '../utils/nodes/page/page';
 import { getPageNumber } from '../utils/nodes/page/pageNumber';
+import { getPaginationExtensionOptions } from '../utils/options';
+import { getPageRegionNode } from '../utils/pageRegion/getAttributes';
 import { px } from '../utils/units';
 import { mmToPx } from '../utils/window';
-import { MarginConfig } from '../types/page';
-import { createCornerMark, MARKER_SIZE } from '../utils/cornerMark';
-import { getPageRegionNode } from '../utils/pageRegion/getAttributes';
-import { getPaginationExtensionOptions } from '../utils/options';
 
 const baseElement = 'div' as const;
 const dataPageAttribute = 'data-page' as const;
@@ -176,7 +176,7 @@ export const PageNode = Node.create<PageNodeOptions>({
           updateCornerMarkPositions(defaultMarginConfig);
           
           // 컨테이너에 마크들 추가
-          cornerMarks.forEach((mark, index) => {
+          cornerMarks.forEach((mark) => {
             (cornerMarkContainer as HTMLElement).appendChild(mark);
           });
           
