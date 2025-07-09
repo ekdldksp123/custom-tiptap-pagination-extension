@@ -107,6 +107,8 @@ export interface PaginationOptions {
      * @example { enableHeader: true, enableFooter: false }
      */
   pageAmendmentOptions: PageAmendmentOptions;
+
+  pageBreakMode: 'on' | 'off';
 }
 
 declare module '@tiptap/core' {
@@ -275,6 +277,14 @@ declare module '@tiptap/core' {
              * @param value The value to set the border to
              */
       setPagePageBorder: (pageNum: number, border: MultiSide, value: number) => ReturnType;
+
+      /**
+       * Set the page break mode.
+       *
+       * @param pageBreakMode The page break mode
+       * @example editor.commands.setPageBreakMode("on") | editor.commands.setPageBreakMode("off")
+       */
+      setPageBreakMode: (pageBreakMode: 'on' | 'off') => ReturnType;
     };
   }
 }
@@ -291,15 +301,14 @@ const PaginationExtension = Extension.create<PaginationOptions>({
       defaultMarginConfig: DEFAULT_PAGE_MARGIN_CONFIG,
       defaultPageBorders: DEFAULT_PAGE_BORDER_CONFIG,
       pageAmendmentOptions: DEFAULT_PAGE_AMENDMENT_CONFIG,
+      pageBreakMode: 'on',
     };
   },
-
   onCreate() {
     this.editor.commands.checkPaperSizes();
   },
 
   // HTML에서 page/body 구조를 제거하여 원본 HTML로 변환
-
   addProseMirrorPlugins() {
     const { editor, options } = this;
     return [KeymapPlugin, PaginationPlugin({ editor, options })];
@@ -463,6 +472,16 @@ const PaginationExtension = Extension.create<PaginationOptions>({
                   tr,
                   dispatch,
                 }),
+
+      setPageBreakMode:
+      (mode: 'on' | 'off') => ({ tr, dispatch }) => {
+        if (!dispatch) return false;
+        if(this.options.pageBreakMode === mode) return false;
+
+        this.options.pageBreakMode = mode;
+        dispatch(tr);
+        return true;
+      },
     };
   },
 });

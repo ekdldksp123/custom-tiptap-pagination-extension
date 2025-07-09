@@ -65,26 +65,46 @@ export const PageNode = Node.create<PageNodeOptions>({
     let cornerMarks: HTMLDivElement[] = [];
    
     const updateCornerMarkPositions = (margins: MarginConfig) => {
-      if (cornerMarks.length !== 4) return;
+      
+      if (cornerMarks.length !== 4) {
+        return;
+      }
 
       const [topLeft, topRight, bottomLeft, bottomRight] = cornerMarks;
-
       // 좌상단
-      topLeft.style.top = px(mmToPx(margins.top)- MARKER_SIZE);
-      topLeft.style.left = px(mmToPx(margins.left)- MARKER_SIZE);
+      topLeft.style.top = px(mmToPx(margins.top) - MARKER_SIZE);
+      topLeft.style.left = px(mmToPx(margins.left) - MARKER_SIZE);
 
-      // 우상단
-      topRight.style.top = px(mmToPx(margins.top)- MARKER_SIZE);
-      topRight.style.right = px(mmToPx(margins.right)- MARKER_SIZE);
+      // 우상단  
+      topRight.style.top = px(mmToPx(margins.top) - MARKER_SIZE);
+      topRight.style.right = px(mmToPx(margins.right) - MARKER_SIZE);
 
       // 좌하단
-      bottomLeft.style.bottom = px(mmToPx(margins.bottom)- MARKER_SIZE);
-      bottomLeft.style.left = px(mmToPx(margins.left)- MARKER_SIZE);
+      bottomLeft.style.bottom = px(mmToPx(margins.bottom) - MARKER_SIZE);
+      bottomLeft.style.left = px(mmToPx(margins.left) - MARKER_SIZE);
 
       // 우하단
-      bottomRight.style.bottom = px(mmToPx(margins.bottom)- MARKER_SIZE);
-      bottomRight.style.right = px(mmToPx(margins.right)- MARKER_SIZE);
+      bottomRight.style.bottom = px(mmToPx(margins.bottom) - MARKER_SIZE);
+      bottomRight.style.right = px(mmToPx(margins.right) - MARKER_SIZE);
     };
+
+
+    // Page 노드의 실제 높이를 구해서 코너 마크 컨테이너의 높이를 동기화하는 함수
+    const syncCornerMarkContainerHeight = (dom: HTMLDivElement) => {
+      if (!cornerMarkContainer) return;
+      
+      // Page 노드의 실제 렌더링된 높이 구하기
+      const actualHeight = dom.offsetHeight;
+      console.log('🔥 Page actual height:', actualHeight);
+      
+      // 코너 마크 컨테이너의 높이를 Page 노드와 동일하게 설정
+      cornerMarkContainer.style.height = px(actualHeight);
+      console.log('🔥 Updated cornerMarkContainer height to:', cornerMarkContainer.style.height);
+    };
+
+
+     // 디바운스 타이머 변수 추가
+     let updateTimer: NodeJS.Timeout | null = null;
     
     return (props: NodeViewRendererProps) => {
       const { node } = props;
@@ -94,7 +114,15 @@ export const PageNode = Node.create<PageNodeOptions>({
 
       const { width, height } = getPaperDimensionsFromPageNode(node);
       dom.style.width = px(mmToPx(width));
-      dom.style.height = px(mmToPx(height));
+      
+      // pageBreakMode가 'off'이면 fit-content, 아니면 기존 방식
+      const { pageBreakMode } = getPaginationExtensionOptions(this.editor);
+      if (pageBreakMode === 'off') {
+        dom.style.height = 'fit-content';
+        dom.style.minHeight = px(mmToPx(height));
+      } else {
+        dom.style.height = px(mmToPx(height));
+      }
 
       // 페이지 번호 계산해서 data-set으로 저장
       let currentPageNumber = 1; // 캐시된 페이지 번호
@@ -119,10 +147,11 @@ export const PageNode = Node.create<PageNodeOptions>({
       const renderCornerMark = () => {
         const bodyNode = getPageRegionNode(node, 'body');
         if (!bodyNode) {
-          console.warn('Body node not found in page');
           return;
         }
+        
         const { defaultMarginConfig } = getPaginationExtensionOptions(this.editor);
+       
         // 컨테이너 생성 (최초 한 번만)
         if (cornerMarkContainer === null) {
           cornerMarkContainer = document.createElement('div');
@@ -132,6 +161,7 @@ export const PageNode = Node.create<PageNodeOptions>({
           cornerMarkContainer.style.left = '0';
           cornerMarkContainer.style.width = dom.style.width;
           cornerMarkContainer.style.height = dom.style.height;
+          cornerMarkContainer.style.minHeight = dom.style.height;
           cornerMarkContainer.style.pointerEvents = 'none';
           cornerMarkContainer.style.zIndex = '5';
           
@@ -144,33 +174,48 @@ export const PageNode = Node.create<PageNodeOptions>({
           ];
 
           updateCornerMarkPositions(defaultMarginConfig);
+          
           // 컨테이너에 마크들 추가
-          cornerMarks.forEach(mark => (cornerMarkContainer as HTMLElement).appendChild(mark));
+          cornerMarks.forEach((mark, index) => {
+            (cornerMarkContainer as HTMLElement).appendChild(mark);
+          });
+          
           dom.appendChild(cornerMarkContainer);
           
           return;
         } 
 
+        syncCornerMarkContainerHeight(dom);
 
-        //여백 변경시 코너 마크 컨테이너의 top-left, top-right, bottom-left, bottom-right 업데이트
+        // 여백 변경시 코너 마크 컨테이너의 top-left, top-right, bottom-left, bottom-right 업데이트
         updateCornerMarkPositions(defaultMarginConfig);
       };
 
       // 문서 업데이트 시 페이지 번호 재계산 - 최적화됨
       const onUpdate = (updateInfo: UpdateEventInfo) => {
+        // 기존 타이머가 있다면 클리어
+        if (updateTimer) {
+          clearTimeout(updateTimer);
+        }
+
         // 페이지네이션 관련 업데이트인지 확인
         const isPaginationUpdate = !!updateInfo.transaction?.getMeta('pagination');
+        console.log('🔥 Page isPaginationUpdate', isPaginationUpdate);
 
         if (isPaginationUpdate) {
           // 페이지네이션 중에는 즉시 업데이트하지 않고 지연
-          setTimeout(() => {
+          updateTimer = setTimeout(() => {
             updatePageNumber();
             renderCornerMark();
+            updateTimer = null;
           }, 100);
         } else {
           // 일반 사용자 입력에만 즉시 반응
-          updatePageNumber();
-          renderCornerMark();
+          updateTimer = setTimeout(() => {
+            updatePageNumber();
+            renderCornerMark();
+            updateTimer = null;
+          }, 300);
         }
       };
 
@@ -199,6 +244,12 @@ export const PageNode = Node.create<PageNodeOptions>({
         contentDOM,
         destroy: () => {
           this.editor.off('update', onUpdate);
+
+           // 디바운스 타이머 정리
+           if (updateTimer) {
+            clearTimeout(updateTimer);
+            updateTimer = null;
+          }
           
           // 안전한 리소스 정리
           cornerMarks.forEach(mark => mark.remove());

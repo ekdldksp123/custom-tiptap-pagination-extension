@@ -16,6 +16,7 @@ import { parseHTMLNode } from '../utils/nodes/node';
 import { getPageNodeAndPosition } from '../utils/nodes/page/pagePosition';
 import { calculateBodyDimensions } from '../utils/pageRegion/dimensions';
 import { px } from '../utils/units';
+import { getPaginationExtensionOptions } from '../utils/options';
 
 const baseElement = 'div' as const;
 const bodyAttribute = 'data-page-body' as const;
@@ -72,12 +73,20 @@ export const BodyNode = Node.create({
       applyAttributesToDom(dom, htmlAttributes);
 
       const { width, height } = calculateBodyDimensions(editor, pageNode, node);
-      // 동적 스타일 적용
-      dom.style.height = px(height);
-      dom.style.width = px(width);
-      const { pageMargins } = node.attrs;
+      const { pageBreakMode, defaultMarginConfig } = getPaginationExtensionOptions(this.editor);
+      
+      if (pageBreakMode === 'off') {
+        dom.style.height = 'fit-content';
+      } else {
+        dom.style.height = px(height);
+      }
 
-      const margin = calculateShorthandMargins(pageMargins);
+      // 동적 스타일 적용
+      // dom.style.height = px(height);
+      dom.style.width = px(width);
+      // const { pageMargins } = node.attrs;
+
+      const margin = calculateShorthandMargins(defaultMarginConfig);
       dom.style.margin = margin;
       dom.style.position = 'relative';
 
