@@ -10,7 +10,7 @@
 - **자동 Release**: GitHub Release 자동 생성
 
 ### 2. 배포 대상
-- **GitHub Packages**: `@acalab-web/inline-extension-pagination`
+- **GitHub Packages**: `custom-tiptap-pagination-extension`
 - **직접 배포**: PR 생성 없이 즉시 배포
 
 ## 🔧 필수 설정
@@ -98,7 +98,7 @@ npm run lint:fix
 ```
 
 ### 배포 위치
-- **GitHub Packages**: `https://npm.pkg.github.com/@acalab-web/inline-extension-pagination`
+- **GitHub Packages**: `https://npm.pkg.github.com/custom-tiptap-pagination-extension`
 
 ## 🛠️ 설치 및 사용법
 
@@ -109,7 +109,7 @@ echo "@acalab-web:registry=https://npm.pkg.github.com" >> .npmrc
 echo "//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN" >> .npmrc
 
 # 패키지 설치
-npm install @acalab-web/inline-extension-pagination
+npm install custom-tiptap-pagination-extension
 ```
 
 ### 토큰 설정 방법
@@ -121,7 +121,7 @@ npm install @acalab-web/inline-extension-pagination
 
 ```markdown
 ---
-"@acalab-web/inline-extension-pagination": minor
+"custom-tiptap-pagination-extension": minor
 ---
 
 새로운 pagination 옵션 추가:

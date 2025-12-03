@@ -1,5 +1,5 @@
 {
-    "name": "@acalab-web/inline-extension-pagination",
+    "name": "custom-tiptap-pagination-extension",
     "version": "0.1.0",
     "description": "Add pagination to your Tiptap editor",
     "keywords": [
@@ -62,6 +62,6 @@
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/acalab-web/inline-extension-pagination.git"
+        "url": ""
     }
 }

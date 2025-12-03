@@ -119,7 +119,7 @@ jobs:
 
           ### 설치 방법
           \`\`\`bash
-          npm install @acalab-web/inline-extension-pagination@$VERSION
+          npm install custom-tiptap-pagination-extension@$VERSION
           \`\`\`
 
           자세한 변경사항은 [CHANGELOG](./CHANGELOG.md)를 확인하세요." \
@@ -144,5 +144,5 @@ jobs:
       - name: 🎉 Release notification
         run: |
           echo "🎉 Successfully released ${{ github.event.release.tag_name }}"
-          echo "📦 Package: @acalab-web/inline-extension-pagination"
+          echo "📦 Package: custom-tiptap-pagination-extension"
           echo "🔗 Release URL: ${{ github.event.release.html_url }}" 

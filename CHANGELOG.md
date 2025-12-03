@@ -1,4 +1,4 @@
-# @acalab-web/inline-extension-pagination
+# custom-tiptap-pagination-extension
 
 ## 0.1.0
 
