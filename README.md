@@ -1,5 +1,10 @@
 # Tiptap Pagination Extension
 
+이 저장소는 [hugs7/tiptap-extension-pagination](https://github.com/hugs7/tiptap-extension-pagination)을
+기반으로, 사내 문서 편집기 요구사항(여백 mm→px 계산, 코너마크 동적 렌더링, getHTML 오버라이드,
+스트리밍 중 페이지 분할 제어, changeset 기반 배포 자동화)에 맞춰 개조한 포크입니다.
+원 저작권은 LICENSE의 Hugo Burton에게 있습니다
+
 <h3 align="center">
     A tiptap extension that allows for pages inside your document
 </h3>
